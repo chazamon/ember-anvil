@@ -100,8 +100,8 @@ $('shopc').addEventListener('scenetap',e=>{
 });
 
 /* ---- the street (PixelLab art; the street is 480 wide, the camera follows Ember) ---- */
-const STW=660,BSC=.75,PSC=.5;
-const STI=Object.fromEntries('gild house house1 house2 house4 crown road board sign lamp barrel crates windowbox barrow pots bush trough cat backdoor cobweb strand'.split(' ').map(k=>{const i=new Image();i.src=`assets/street/${k}.png`;return[k,i]}));
+const STW=672,BSC=.75,PSC=.5;
+const STI=Object.fromEntries('mine cloud0 cloud1 cloud2 cloud3 gild house house1 house2 house4 crown road board sign lamp barrel crates windowbox barrow pots bush trough cat backdoor cobweb strand'.split(' ').map(k=>{const i=new Image();i.src=`assets/street/${k}.png`;return[k,i]}));
 const imgOk=i=>i&&i.complete&&i.naturalWidth>0;
 /* buildings: left x, bottom y, flip */
 const BLD=[{k:'gild',x:4,b:128},{k:'house',x:128,b:128},{k:'house1',x:214,b:128},{k:'crown',x:294,b:128},{k:'house2',x:404,b:128},{k:'house4',x:482,b:128}];
@@ -109,7 +109,7 @@ const BLD=[{k:'gild',x:4,b:128},{k:'house',x:128,b:128},{k:'house1',x:214,b:128}
 const PROPS=[{k:'windowbox',x:25,b:123},{k:'board',x:96,b:127},{k:'cat',x:82,b:134},{k:'bush',x:122,b:127},
   {k:'pots',x:186,b:131},{k:'lamp',x:211,b:135},{k:'barrow',x:256,b:136},{k:'crates',x:304,b:135},{k:'barrel',x:390,b:133},
   {k:'trough',x:440,b:137},{k:'lamp',x:478,b:135}];
-const MINESIGN={k:'sign',x:592,b:124};PROPS.push(MINESIGN);
+const MINESIGN={k:'sign',x:588,b:124};PROPS.push(MINESIGN);
 const QUEUE=[['knight',345,140],['mage',355,150],['rogue',362,161]];
 const CLOUDS=[[20,10,1],[130,6,0],[250,14,1],[380,8,0],[500,12,1]];
 const SE={x:62,y:138,tx:null,ty:null,dir:0,then:null,moving:false};
@@ -121,39 +121,22 @@ function goInside(){sCreak();SC='shop';E.x=cx(DOOR.c);E.y=cy(DOOR.r);E.dir=3;E.p
 function streetWalk(x,y,then){SE.tx=Math.max(8,Math.min(STW-8,x));SE.ty=Math.max(busy?100:136,Math.min(174,y));SE.then=then||null}
 /* the end of Anvil Row: the cobbles give way to a dirt track that climbs to the mine mouth */
 function roadEnd(c){
-  const X0=578;
-  /* hill behind, flat shades with hard steps */
-  c.fillStyle='#5d7c3a';c.fillRect(X0-12,74,STW-X0+12,48);c.fillRect(X0+4,62,STW-X0,14);c.fillRect(X0+24,52,STW-X0,12);
-  c.fillStyle='#4c6a30';c.fillRect(X0+30,60,STW-X0,62);c.fillRect(X0+44,50,STW-X0,12);
-  /* rock face and the timber-framed mine mouth */
-  if(caveOk('wall'))c.drawImage(CAVE.wall,0,0,72,88,616,70,36,44);else{c.fillStyle='#7a6a5c';c.fillRect(616,70,36,44)}
-  c.fillStyle='#3a2a20';c.fillRect(616,70,36,2);c.fillRect(614,72,2,42);
-  /* darker step along each hill edge */
-  c.fillStyle='#3f5a27';c.fillRect(X0-12,74,16,2);c.fillRect(X0+4,62,20,2);c.fillRect(X0+24,52,20,2);c.fillRect(X0+30,60,2,14);c.fillRect(X0+44,50,2,10);
-  c.fillStyle='#120b08';c.fillRect(624,86,20,28);c.fillRect(626,84,16,2);
-  c.fillStyle='#6b3b1f';c.fillRect(621,82,4,32);c.fillRect(643,82,4,32);c.fillRect(619,80,30,4);
-  c.fillStyle='#3a2210';c.fillRect(621,84,1,30);c.fillRect(643,84,1,30);c.fillRect(619,83,30,1);
-  /* grass replaces the cobbles, with a ragged edge */
-  c.fillStyle='#6f8f45';c.fillRect(X0+8,120,STW-X0,60);for(let y=120;y<180;y+=6)c.fillRect(X0+((y*7)%10),y,10,6);
-  c.fillStyle='#5d7c3a';for(let x=X0+10;x<STW;x+=9)c.fillRect(x,124+((x*11)%50),3,2);
-  /* the dirt track: along, then up to the mouth */
-  const D1='#cba37b',D2='#af825d',D3='#56402f';
-  c.fillStyle=D2;c.fillRect(X0,134,52,24);c.fillRect(624,112,22,46);
-  c.fillStyle=D1;c.fillRect(X0,136,50,20);c.fillRect(626,112,18,44);
-  c.fillStyle=D3;for(let i=0;i<14;i++){const x=X0+4+((i*37)%62),y=i<8?138+((i*13)%16):114+((i*17)%40);c.fillRect(x>=626&&i>=8?628+((i*5)%14):x,y,2,1)}
+  const X0=578,MX=574,MB=131;
+  /* the hillside and mine entrance (PixelLab art) */
+  if(imgOk(STI.mine))c.drawImage(STI.mine,MX,MB-84,96,84);
 }
 function goMines(){
   SE.dir=3;
   if(S.day===1)return say([{who:S.name,t:"Not today. The shop's a state. Clean first, caves tomorrow."}]);
   if(S.mined)return say([{who:S.name,t:"I've been down once today. My arms have filed a complaint."}]);
   if(S.phase!=='morning')return say([{who:S.name,t:"The mines are a morning job. They'll keep till tomorrow."}]);
-  busy=true;streetWalk(634,104,()=>{$('fade').classList.add('on');
+  busy=true;streetWalk(624,100,()=>{$('fade').classList.add('on');
     setTimeout(()=>{busy=false;SE.y=146;show('mine');enterMine();setTimeout(()=>$('fade').classList.remove('on'),80)},380)});
 }
 function streetTap(X,Y){
   X+=CAMX;
   if(X>=82&&X<=110&&Y>=100&&Y<=130)return streetWalk(96,140,()=>{SE.dir=3;readPaper()});
-  if(X>=576)return streetWalk(626,146,()=>goMines());
+  if(X>=576)return streetWalk(624,146,()=>goMines());
   if(X>=294&&X<=398&&Y<130)return streetWalk(334,142,()=>{SE.dir=3;say([{who:S.name,t:RIVAL_LINES[S.day%RIVAL_LINES.length]}])});
   if(X>=50&&X<=76&&Y>=84&&Y<=132)return streetWalk(SPOTS.door.x,136,()=>goInside());
   streetWalk(X,Y);
@@ -171,9 +154,10 @@ function drawStreet(t){
   /* sky: flat bands and slow pixel clouds */
   const SKY=ev?['#3b2a52','#6a3d5e','#b8604a','#e08c50']:['#7fb6e0','#93c4e8','#aed3ee','#c9e3f3'];
   SKY.forEach((col,i)=>{c.fillStyle=col;c.fillRect(0,i*12,240,i===3?120:12)});
-  c.fillStyle=ev?'#e8b0a0':'#ffffff';
-  for(const [x0,y0,big] of CLOUDS){const x=((x0-cx0*.3+t/400)%300+300)%300-40,y=y0;
-    c.fillRect(x,y+4,big?34:24,5);c.fillRect(x+5,y+1,big?20:13,4);c.fillRect(x+big*8+9,y-2,10,4)}
+  if(ev)c.filter='sepia(.6) saturate(1.6) hue-rotate(-25deg) brightness(.95)';
+  CLOUDS.forEach(([x0,y0],i)=>{const x=Math.round(((x0-cx0*.3+t/400)%300+300)%300-40),im=STI['cloud'+(i%4)];
+    if(imgOk(im))c.drawImage(im,x,y0-4,32,16)});
+  c.filter='none';
   c.setTransform(2,0,0,2,-cx0*2,0);
   c.fillStyle='#6f8f45';c.fillRect(0,96,STW,30);c.fillStyle='#5d7c3a';for(let x=0;x<STW;x+=7)c.fillRect(x,96+((x*13)%9),3,2);
   /* road: the texture repeated, every other copy mirrored so the joins are seamless */
@@ -223,7 +207,7 @@ function startIntro(){
 }
 
 /* townsfolk who wander along Anvil Row now and then: some pass through, some pop into the Iron Crown or come out of it */
-const FOLK={list:[],next:0,kinds:['knight','rogue','mage','hunter']};
+const FOLK={list:[],next:0,kinds:[...FOLKS,...FOLKS,'knight','rogue','mage','hunter']};
 const CROWN_DOOR={x:350,y:132};
 function streetFolk(t,items,c){
   if(!FOLK.next)FOLK.next=t+1500;
