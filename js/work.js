@@ -34,7 +34,9 @@ function workTap(X,Y){
 /* ---- the ore pile: choose a metal, carry the whole pile in one trip ---- */
 function pickOre(){
   if(S.story.carryOre){S.inv.copper+=12;S.story.carryOre=0;S.story.oreStored=1;WE.carry=null;save();
-    return say([{who:S.name,t:"There. Twelve copper ore, safe on the pile."},{who:S.name,t:"And that's me done. My arms feel like wet rope. I need some rest."}],()=>{if(S.day===1)checkClean()})}
+    const more=S.day===1&&jobsLeft()>0;
+    return say(more?[{who:S.name,t:"There. Twelve copper ore, safe on the pile."},{who:S.name,t:"Right. Back to the cleaning."}]
+      :[{who:S.name,t:"There. Twelve copper ore, safe on the pile."},{who:S.name,t:"And that's me done. My arms feel like wet rope. I need some rest."}],()=>{if(S.day===1)checkClean()})}
   if(WE.carry)return say([{who:S.name,t:'Hands full already. Furnace first.'}]);
   const have=OK.filter(m=>S.inv[m]>=ORE_PER_BAR);
   if(!have.length)return say([{who:S.name,t:OK.some(m=>S.inv[m]>0)?"Not enough for a bar. It takes two ore.":"Empty. The mines can fix that in the morning."}]);

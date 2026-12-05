@@ -1,5 +1,18 @@
 /* ---------- WORLD: Ember walking, the street, dialogue, the opening ---------- */
-let SC='shop',busy=false;                    /* which scene the shop canvas shows: 'shop' or 'street' */
+let SC='shop',busy=false;
+/* hand-placed 5x7 pixel letters for the signs: one glyph pixel = half a world unit = one real pixel of the frame */
+const GLY={A:['01110','10001','10001','11111','10001','10001','10001'],D:['11110','10001','10001','10001','10001','10001','11110'],
+E:['11111','10000','10000','11110','10000','10000','11111'],G:['01110','10001','10000','10111','10001','10001','01111'],
+I:['11111','00100','00100','00100','00100','00100','11111'],L:['10000','10000','10000','10000','10000','10000','11111'],
+M:['10001','11011','10101','10101','10001','10001','10001'],N:['10001','11001','10101','10011','10001','10001','10001'],
+S:['01111','10000','10000','01110','00001','00001','11110'],V:['10001','10001','10001','10001','01010','01010','00100']};
+function pixText(c,str,cx,y,col,hi){
+  const p=.5,w=str.length*6-1,x0=Math.round((cx-w*p/2)*2)/2;
+  const put=(dx,dy,cl)=>{c.fillStyle=cl;[...str].forEach((ch,i)=>{const g=GLY[ch];if(!g)return;
+    g.forEach((row,j)=>{for(let k=0;k<5;k++)if(row[k]==='1')c.fillRect(x0+(i*6+k)*p+dx,y+j*p+dy,p,p)})})};
+  if(hi)put(0,p,hi);put(0,0,col);
+}
+                    /* which scene the shop canvas shows: 'shop' or 'street' */
 const HOME={c:19,r:5};            /* Ember's spot behind the counter */
 const E={x:cx(HOME.c),y:cy(HOME.r),path:[],dir:0,then:null,moving:false};
 VOICE.ember={f:340,w:'triangle',v:.08};
@@ -172,13 +185,14 @@ function drawStreet(t){
   for(const B of BLD){const i=STI[B.k];if(!imgOk(i))continue;drawImg(c,B.k,B.x,B.b-i.naturalHeight*BSC,BSC,B.flip)}
   /* depth-sorted props, queue and Ember */
   const items=PROPS.map(P=>({b:P.b,d:()=>{const i=STI[P.k];if(imgOk(i))drawImg(c,P.k,P.x-i.naturalWidth*PSC/2,P.b-i.naturalHeight*PSC,PSC)}}));
-  for(const [k,x,y] of QUEUE)items.push({b:y,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-6,y+2,12,2);drawChar(c,k,3,0,x,y)}});
+  QUEUE.forEach(([k,x,y],i)=>{const look=Math.floor(t/2600+i*1.7)%5,d=look===1?1:look===3?2:3;items.push({b:y,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-6,y+2,12,2);drawChar(c,k,d,0,x,y)}})});
+  streetFolk(t,items,c);
   items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/110)%6:0,SE.x,SE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
-  if(imgOk(STI.gild)){c.save();c.translate(64,81);c.fillStyle='rgba(60,40,20,.55)';c.font='bold 4px "Pixelify Sans",monospace';c.textAlign='center';c.fillText('GILDED ANVIL',0,1.5);c.restore();c.textAlign='start'}
+  if(imgOk(STI.gild)){pixText(c,'GILDED',64,76.5,'#3a2210','#f2cf6a');pixText(c,'ANVIL',64,81,'#3a2210','#f2cf6a')}
   /* sign text + unread-notice marker */
-  c.fillStyle='#3a2414';c.font='bold 4px "Pixelify Sans",monospace';c.textAlign='center';c.fillText('MINES',MINESIGN.x-1,MINESIGN.b-18.5);c.textAlign='start';
+  pixText(c,'MINES',MINESIGN.x-1.5,MINESIGN.b-22,'#2a1a0e','#c9955c');
   c.setTransform(2,0,0,2,0,0);
   if(ev){c.fillStyle='rgba(40,20,60,.28)';c.fillRect(0,0,240,180)}
 }
@@ -206,4 +220,26 @@ function startIntro(){
     ],()=>{S.intro=true;save();render();bramVisit1()}),500)});
   };
   render();
+}
+
+/* townsfolk who wander along Anvil Row now and then: some pass through, some pop into the Iron Crown or come out of it */
+const FOLK={list:[],next:0,kinds:['knight','rogue','mage','hunter']};
+const CROWN_DOOR={x:350,y:132};
+function streetFolk(t,items,c){
+  if(!FOLK.next)FOLK.next=t+1500;
+  if(t>FOLK.next&&FOLK.list.length<4){FOLK.next=t+4000+Math.random()*6000;
+    const k=FOLK.kinds[Math.floor(Math.random()*FOLK.kinds.length)],y=146+Math.random()*26,left=Math.random()<.5,r=Math.random();
+    let w;
+    if(r<.2)w={x:CROWN_DOOR.x,y:CROWN_DOOR.y,tx:left?-12:STW+12,ty:y,k};                 /* comes out of the Crown */
+    else if(r<.4)w={x:left?-12:STW+12,y,tx:CROWN_DOOR.x,ty:CROWN_DOOR.y,k,into:true};  /* heads into the Crown */
+    else w={x:left?-12:STW+12,y,tx:left?STW+12:-12,ty:y,k};                            /* just passing */
+    w.sp=.28+Math.random()*.12;FOLK.list.push(w)}
+  FOLK.list=FOLK.list.filter(w=>{
+    const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<1)return false;
+    /* walk along the road first, then turn up to the door */
+    let mx=dx,my=0;if(w.into&&Math.abs(dx)<1.5){mx=0;my=dy}else if(!w.into&&Math.abs(w.y-w.ty)>1&&w.y<140){mx=0;my=dy}
+    const m=Math.hypot(mx,my)||1;w.x+=mx/m*w.sp;w.y+=my/m*w.sp;
+    w.dir=Math.abs(mx)>Math.abs(my)?(mx<0?1:2):(my<0?3:0);
+    items.push({b:w.y,d:()=>{c.fillStyle='rgba(0,0,0,.2)';c.fillRect(w.x-6,w.y+2,12,2);drawChar(c,w.k,w.dir,Math.floor(t/120)%6,w.x,w.y)}});
+    return true});
 }

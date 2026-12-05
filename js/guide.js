@@ -48,8 +48,8 @@ function guideMarks(){
       const jobs=[...S.mess.map(id=>topOf(messBox(messOf(id)))),...(S.webs?[R2F(22,14),R2F(RW-22,14)]:[]),
         ...DIRTY.filter(k=>S.dirt[k]>0).map(k=>topOf(bbox(k)))];
       M.spark.push(...jobs);
-      if(S.story.carryOre)M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
-      else if(jobs.length){const ex=E.x+ROX,ey=E.y;M.arrow=jobs.reduce((a,b)=>Math.hypot(b.x-ex,b.y-ey)<Math.hypot(a.x-ex,a.y-ey)?b:a)}
+      if(jobs.length){const ex=E.x+ROX,ey=E.y;M.arrow=jobs.reduce((a,b)=>Math.hypot(b.x-ex,b.y-ey)<Math.hypot(a.x-ex,a.y-ey)?b:a)}
+      else if(S.story.carryOre)M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
       return M;
     }
     if(S.phase==='morning'&&!S.mined){M.arrow=R2F(108,150);return M}
@@ -129,7 +129,7 @@ function autoTips(){
   if(!S.intro||DLG||!$('sheet').hidden||tab!=='shop')return;
   if(SC==='shop'){
     if(S.day===1&&S.story.bram1&&jobsLeft()>1)return tip('clean','Tap anything that sparkles to clean it up.');
-    if(S.story.carryOre)return tip('carry','Carry the ore out the back door.');
+    if(S.story.carryOre&&jobsLeft()===1)return tip('carry','Last job: carry the ore out the back door.');
     if(S.day>1&&S.phase==='morning'&&!S.mined)return tip('go','Out the front door, then follow the road to the mines.');
     if(S.items.length&&freeSlot()>=0)return tip('stock','Put your new piece out on a table: tap Stock.');
     if(S.day>1&&brokenTables().length&&S.bars.copper>=1)return tip('fix','Tap a wobbly table to fix it with a copper bar.');

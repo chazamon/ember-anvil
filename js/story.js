@@ -15,7 +15,6 @@ const cellAt=(x,y)=>({c:Math.max(0,Math.min(FC-1,Math.round((x-FX-4)/CS))),r:Mat
 function drawMess(c){
   for(const id of S.mess){const m=messOf(id),i=CLI[m.k];if(!m||!imgOk(i))continue;const [x,y,w,h]=messBox(m);
     if(m.flip){c.save();c.translate(x+w,y);c.scale(-1,1);c.drawImage(i,0,0,w,h);c.restore()}else c.drawImage(i,x,y,w,h)}
-  if(BRAM.on){c.fillStyle='rgba(0,0,0,.22)';c.fillRect(BRAM.x-6,BRAM.y+2,12,2);drawChar(c,'knight',BRAM.dir,0,BRAM.x,BRAM.y)}
 }
 /* taps during the cleaning day; returns true if it handled the tap */
 function messTap(X,Y){
@@ -39,11 +38,32 @@ function checkClean(){render();
     say([{who:S.name,t:'Still old. Still battered. But clean!'},{who:S.name,t:"It's starting to look like his shop again. Maybe even mine."},{who:S.name,t:'Tomorrow, the mines. Tonight, the softest thing I can find to fall on.'}],()=>render())}}
 
 /* ---- Bram ---- */
-const BRAM={on:false,x:108,y:160,dir:3};
+const BRAM={on:false,x:108,y:160,dir:3,path:[]};
+let DOOROPEN=0;
+/* someone knocks: Ember walks to the front door, opens it, and Bram steps in to a clear spot */
+function bramArrive(lines,then){
+  say(lines,()=>{busy=true;
+    walkTo(DOOR.c,DOOR.r-2,()=>{E.dir=0;sCreak();DOOROPEN=1;
+      BRAM.on=true;BRAM.x=cx(DOOR.c);BRAM.y=cy(DOOR.r)+14;BRAM.dir=3;
+      setTimeout(()=>{const g=solidGrid(S.layout);
+        BRAM.path=[[DOOR.c,DOOR.r],...(gpath(g,[[DOOR.c+3,DOOR.r-2],[DOOR.c+3,DOOR.r-3],[DOOR.c-3,DOOR.r-2],[DOOR.c+2,DOOR.r-4]],[DOOR.c,DOOR.r])||[])];
+        BRAM.done=()=>{DOOROPEN=0;sCreak();BRAM.dir=1;E.dir=2;busy=false;then()}},350)});
+  });
+}
+function stepBram(){
+  const w=BRAM.path[0];if(!w)return false;const gx=cx(w[0]),gy=cy(w[1]),dx=gx-BRAM.x,dy=gy-BRAM.y,d=Math.hypot(dx,dy);
+  if(d>.01)BRAM.dir=dirOf(dx,dy);
+  if(d<=.9){BRAM.x=gx;BRAM.y=gy;BRAM.path.shift();if(!BRAM.path.length&&BRAM.done){const f=BRAM.done;BRAM.done=null;f()}}else{BRAM.x+=dx/d*.9;BRAM.y+=dy/d*.9}
+  return true;
+}
+function drawFrontDoor(c){
+  if(!DOOROPEN)return;c.fillStyle='#f0d49a';c.fillRect(88,172,40,8);
+  c.fillStyle='rgba(255,230,170,.22)';c.beginPath();c.moveTo(88,172);c.lineTo(128,172);c.lineTo(138,132);c.lineTo(78,132);c.fill();
+}
 function bramVisit1(){
-  if(S.story.bram1)return;BRAM.on=true;BRAM.x=100;BRAM.y=128;BRAM.dir=3;render();
-  setTimeout(()=>say([
-    {who:'',t:'The door creaks. A very large man ducks under the frame.'},
+  if(S.story.bram1)return;
+  setTimeout(()=>bramArrive([{who:'',t:'*Knock knock*'},{who:S.name,t:"Huh? We're not open... Coming!"}],()=>say([
+    {who:'',t:'A very large man ducks under the door frame.'},
     {who:'Bram',t:"Easy, easy! Didn't mean to make you jump. Heard someone was in the old smithy again."},
     {who:'Bram',t:"Bram. Your uncle hammered out every dent I ever earned. ...So you're the one he never shut up about."},
     {who:'Bram',t:"You've got his scowl, you know."},
@@ -58,16 +78,15 @@ function bramVisit1(){
     {who:'Bram',t:"Don't go soppy on me. I'll square it with the guild. You get this place clean today, and I'll swing by tomorrow."},
     {who:'Bram',t:"And open a window. Smells like a goblin's sock in here."},
     {who:'',t:'You got a mining licence. The iron floors (3 and down) are open to you.'}
-  ],()=>{BRAM.on=false;S.licence=true;S.story.bram1=1;save();render()}),400);
+  ],()=>{bramLeave(()=>{S.licence=true;S.story.bram1=1;save();render()})})),400);
 }
 function bramBuy(){
   if(S.day!==2||S.story.bramBuy||!S.items.length)return;S.story.bramBuy=1;save();
   const pick=S.items.findIndex(x=>x.r==='shortsword')>=0?S.items.findIndex(x=>x.r==='shortsword'):S.items.findIndex(x=>['dagger','knife'].includes(x.r))>=0?S.items.findIndex(x=>['dagger','knife'].includes(x.r)):0;
   setTimeout(()=>{SC='shop';show('shop');
-    say([{who:'',t:'*Knock knock knock*'},{who:S.name,t:"Oh! That's early... Coming!"}],()=>{
-      BRAM.on=true;BRAM.x=100;BRAM.y=128;BRAM.dir=3;render();
+    bramArrive([{who:'',t:'*Knock knock knock*'},{who:S.name,t:"Oh! That's early... Coming!"}],()=>{
       const it=S.items[pick],price=val(it),nm=R[it.r].n.toLowerCase();
-      say([{who:'Bram',t:'Morning! Mind if I come in?'},
+      say([{who:S.name,t:'Bram? What are you doing here so early?'},{who:'Bram',t:'Morning to you too!'},
         {who:'Bram',t:"I came to offer some muscle. Shift the heavy stuff, chuck out the junk..."},
         {who:'Bram',t:"...but you've beaten me to it. Look at this place! He'd be proud, you know."},
         {who:S.name,t:"It's getting there."},
@@ -78,15 +97,15 @@ function bramBuy(){
         {who:S.name,t:'Try and bring it back in one piece!'},
         {who:'Bram',t:'No promises!'},
         {who:'',t:`Bram bought the ${nm} for ${price}g. Your first sale!`}],
-        ()=>{S.items.splice(pick,1);S.gold+=price;S.rep=(S.rep||0)+1;BRAM.on=false;save();hud();render()});
+        ()=>{S.items.splice(pick,1);S.gold+=price;S.rep=(S.rep||0)+1;save();hud();render();bramLeave(()=>{})});
     });
   },700);
 }
 /* the counter card on the cleaning day */
 function day1Card(c){
   const left=jobsLeft(),done=JOBS-left;
-  c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done`:'Time for some sleep.'}</p></div><button class="big${left?'':' pulse'}" id="sleep1">Sleep</button></div>`;
-  $('sleep1').onclick=()=>{if(S.story.carryOre){S.inv.copper+=12;S.story.carryOre=0;S.story.oreStored=1}S.mess=[];S.webs=false;for(const k of DIRTY)S.dirt[k]=0;endDay()};
+  c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done`:'Time for some sleep.'}</p></div>${left?'':'<button class="big pulse" id="sleep1">Sleep</button>'}</div>`;
+  if($('sleep1'))$('sleep1').onclick=()=>{if(S.story.carryOre){S.inv.copper+=12;S.story.carryOre=0;S.story.oreStored=1}S.mess=[];S.webs=false;for(const k of DIRTY)S.dirt[k]=0;endDay()};
 }
 
 /* ---- repairing and upgrading the shop furniture ---- */
@@ -108,4 +127,11 @@ function furnTap(X,Y){
     else toast(`The ${n} looks great.`);
     return true}
   return false;
+}
+
+/* Bram heads back out the front door */
+function bramLeave(then){
+  const g=solidGrid(S.layout);DOOROPEN=1;sCreak();busy=true;
+  BRAM.path=[...(gpath(g,[[DOOR.c,DOOR.r]],[Math.round((BRAM.x-FX-4)/CS),Math.round((BRAM.y-FY-6)/CS)])||[]),[DOOR.c,DOOR.r+2]];
+  BRAM.done=()=>{BRAM.on=false;DOOROPEN=0;sCreak();busy=false;then()};
 }

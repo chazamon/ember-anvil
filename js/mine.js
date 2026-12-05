@@ -24,7 +24,8 @@ function genFloor(){
     else G[y][x]={t:'floor'};}}
   [[4,9],[3,9],[5,9],[4,8]].forEach(([x,y])=>G[y][x]={t:'floor'});
   /* the first trip: Uncle's journal lies under rubble on floor 1 */
-  if(f===1&&!S.journal){G[7][7]={t:'floor',book:1};G[8][7]={t:'floor'};G[8][6]={t:'floor'};G[8][5]={t:'floor'};setTimeout(()=>toast('Something leather is lying by the old rockfall...'),600)}
+  if(f===1&&!S.journal){G[7][7]={t:'floor',book:1,rubble:1};G[8][7]={t:'floor'};G[8][6]={t:'floor'};G[8][5]={t:'floor'};
+    for(const [x,y] of [[6,6],[7,6],[8,6],[6,7],[8,7]])if(G[y]&&G[y][x]&&G[y][x].t!=='wall')G[y][x]={t:'rock',ore:'stone',hp:3,max:3,rubble:1};setTimeout(()=>toast('Something leather is lying by the old rockfall...'),600)}
   trip.p={x:4,y:9};
   const rocks=[];for(let y=1;y<=6;y++)for(let x=1;x<COLS-1;x++)if(G[y][x].t==='rock')rocks.push(G[y][x]);
   if(rocks.length)rocks[ri(rocks.length)].ladder=true;else G[2][4]={t:'ladder'};
@@ -63,7 +64,7 @@ function walk(path,then){
   if(!path)return toast('Can’t reach that');trip.walking=true;
   const step=()=>{if(!trip)return;if(!path.length){trip.walking=false;then&&then();return}
     const n=path.shift();if(!pass(n.x,n.y)){trip.walking=false;return}
-    trip.dir=dirOf(n.x-trip.p.x,n.y-trip.p.y);trip.p=n;if(G[n.y][n.x].book){G[n.y][n.x].book=0;trip.walking=false;findJournal();return}if(G[n.y][n.x].t==='ladder'){trip.walking=false;descend();return}setTimeout(step,90)};
+    trip.dir=dirOf(n.x-trip.p.x,n.y-trip.p.y);trip.p=n;if(G[n.y][n.x].book){G[n.y][n.x].book=0;trip.walking=false;findJournal();return}if(G[n.y][n.x].t==='ladder'&&!path.length){trip.walking=false;askDown();return}setTimeout(step,90)};
   step();
 }
 function act(x,y){
@@ -78,7 +79,15 @@ $('minec').addEventListener('pointerdown',e=>{if(!trip||trip.walking||trip.out)r
 function descend(){if(trip.floor>=2&&!S.licence){toast('A guild gate: licensed miners only past here.');return}trip.floor++;genFloor();toast(`Floor ${trip.floor}`);mHud()}
 function endTrip(msg){for(const k in trip.haul)S.inv[k]+=trip.haul[k];const haul={...trip.haul};const firstIron=haul.iron>0&&!S.seen.iron;for(const k in haul)if(haul[k]>0)S.seen[k]=true;if(firstIron)S.story.ironLine=1;S.last={msg,haul};trip=null;if(S.phase==='morning')S.phase='afternoon';save();mineSummary(haul,msg)}
 function faint(){if(!trip)return;for(const k in trip.haul)trip.haul[k]=Math.floor(trip.haul[k]/2);endTrip('You blacked out and woke at the entrance, half your haul gone.')}
-$('climb').onclick=()=>{if(trip&&!trip.out)endTrip(`You climbed out from floor ${trip.floor}.`)};
+$('climb').onclick=()=>{if(!trip||trip.out)return;const go=()=>endTrip(`You climbed out from floor ${trip.floor}.`);
+  if(!S.journal)return mineAsk(trip.floor===1?"Something leather is glinting by the rockfall. Leave it for now?":"You never checked that rockfall on floor 1. Leave anyway?","Climb out","Stay",go);go()};
+function askDown(){mineAsk(`A ladder down to floor ${trip.floor+1}. Go deeper?`,'Go down','Not yet',descend)}
+/* a small yes/no card over the mine */
+function mineAsk(text,yes,no,onYes){
+  const h=$('minescene');let el=$('mask');if(!el){el=document.createElement('div');el.id='mask';el.className='mask';h.appendChild(el)}
+  el.innerHTML=`<div class="paper"><p>${text}</p><div class="bbtns"><button class="big" id="mkY">${yes}</button><button id="mkN">${no}</button></div></div>`;el.hidden=false;
+  $('mkY').onclick=()=>{el.hidden=true;onYes()};$('mkN').onclick=()=>{el.hidden=true};
+}
 const mobTimer=setInterval(()=>{
   if(!trip||tab!=='mine'||trip.out)return;
   for(const m of trip.mobs){m.tick++;if(m.type!=='bat'&&m.tick%2)continue;
@@ -111,7 +120,10 @@ function tile(c,t,x,y){
     c.fillStyle='rgba(10,6,4,.35)';c.fillRect(X,Y,16,16);return}
   if(t.t==='ladder')return c.drawImage(caveOk('ladder')?CAVE.ladder:LADDER_T,X,Y,16,16);
   if(t.t==='floor'&&!t.book){const h=((x*92821)^(y*68917)^(trip.floor*31337)^(S.day*7177))>>>0;if(h%9===0){const pb=PEB[(h>>5)%3];if(pb.complete&&pb.naturalWidth)c.drawImage(pb,X,Y,16,16)}}
-  if(t.book&&t.t==='floor'&&imgOk(CLI.journal))c.drawImage(CLI.journal,X+2,Y+2,12,12);
+  if(t.book&&t.t==='floor'&&imgOk(CLI.journal)){c.drawImage(CLI.journal,X+2,Y+3,12,12);
+    if(t.rubble){for(const [sx,sy,s] of [[-2,-3,9],[7,-4,10],[9,6,8]]){const im=CAVE['stone'+((sx+9)%4)];if(caveOk('stone'+((sx+9)%4)))c.drawImage(im,X+sx,Y+sy,s,s)}}}
+  if(t.rubble&&t.t==='floor'&&!t.book){c.fillStyle='rgba(40,28,20,.5)';c.fillRect(X+3,Y+11,10,2)}
+  if(t.rubble&&t.t==='rock'){c.fillStyle='#5a3a1e';c.save();c.translate(X+8,Y+8);c.rotate((x+y)%2?Math.PI/2:0);c.fillRect(-9,-1.5,18,3);c.fillStyle='#3a2210';c.fillRect(-9,1,18,.8);c.restore()}
   if(t.t==='rock'){c.fillStyle='rgba(0,0,0,.3)';c.fillRect(X+2,Y+12.5,12,2);const ri2=t.ore==='stone'?CAVE['stone'+((x*7+y*13)%4)]:WKI['ore_'+t.ore];c.drawImage(ri2&&ri2.complete&&ri2.naturalWidth?ri2:ROCK_I[t.ore],X,Y,16,16);
     if(t.hp<t.max){const k=1-t.hp/t.max;c.fillStyle='#120d0a';c.fillRect(X+7.5,Y+3,.5,4);c.fillRect(X+8,Y+6.5,.5,3.5);c.fillRect(X+8,Y+9.5,2,.5);c.fillRect(X+5.5,Y+9.5,2.5,.5);
       if(k>=.5){c.fillRect(X+4,Y+7,.5,3);c.fillRect(X+10.5,Y+6,.5,4);c.fillRect(X+10.5,Y+10,2,.5)}}}

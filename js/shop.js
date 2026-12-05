@@ -37,12 +37,17 @@ function rCounter(){
   }
   if(sess.done){c.innerHTML=summaryHtml();$('sleep').onclick=endDay;return}
   const k=sess.cust;
+  if(sess.phase==='browse'){
+    c.innerHTML=bar(k.label,k.carry?'Bringing something to the counter...':'Having a look around...','',`<div class="bbtns"><button id="early">Close early</button></div>`);
+    $('early').onclick=()=>{sess.done=true;setPhase('night');rCounter()};return;
+  }
   if(sess.phase==='haggle'){
     const lo=Math.round(k.v*.5),hi=Math.round(k.v*2.2),line=k.reg?PLINE[k.type](R[k.item.r].n.toLowerCase()):`${k.m?'Wants':'Is eyeing'} your ${iname(k.item).toLowerCase()}.`;
     const pic=k.reg?`<img id="pimg" src="${MOUTH[k.type]?MOUTH[k.type][1]:(k.type==='knight'?BRAM_SRC:PORT_SRC[k.type])}" alt="${REGS[k.type]}">`:'';
-    c.innerHTML=`<div class="por">${pic}<div class="bt"><p class="lead">${k.label}</p><p class="sub" id="pline">${k.talked?line:''}</p></div></div><p class="sub">${R[k.item.r].n}, worth about ${k.v}g</p><div class="mood" id="mood"></div><input type="range" id="price" min="${lo}" max="${hi}" value="${k.v}" aria-label="Your price"><div class="bbtns"><button class="big" id="sell">Ask <span id="pv">${k.v}</span>g</button><button id="away">No sale</button></div>`;
-    const p=$('price'),upd=()=>{const v=+p.value,r=v/k.willing;$('pv').textContent=v;const m=$('mood');m.textContent=r<=.8?'Their eyes light up.':r<=1?'They nod slowly.':r<=1.15?'They frown. "Bit steep..."':'They scoff.';m.style.color=r<=1?'var(--ok)':r<=1.15?'var(--gold)':'var(--bad)'};
-    p.oninput=upd;upd();
+    c.innerHTML=`<div class="por">${pic}<div class="bt"><p class="lead">${k.label}</p><p class="sub" id="pline">${k.talked?line:''}</p></div></div><p class="sub">${R[k.item.r].n}, worth about ${k.v}g</p><div class="mood" id="mood"></div><div class="stepper"><button id="pdn" aria-label="Lower price">−</button><b><span id="pv">${k.price||k.v}</span>g</b><button id="pup" aria-label="Raise price">+</button></div><div class="bbtns"><button class="big" id="sell">Ask <span id="pv2">${k.price||k.v}</span>g</button><button id="away">No sale</button></div>`;
+    const st=Math.max(1,Math.round(k.v*.05));k.price=k.price||k.v;
+    const p={get value(){return k.price}},upd=()=>{const v=k.price,r=v/k.willing;$('pv').textContent=v;$('pv2').textContent=v;$('pdn').disabled=v<=lo;$('pup').disabled=v>=hi;const m=$('mood');m.textContent=r<=.8?'Their eyes light up.':r<=1?'They nod slowly.':r<=1.15?'They frown. "Bit steep..."':'They scoff.';m.style.color=r<=1?'var(--ok)':r<=1.15?'var(--gold)':'var(--bad)'};
+    $('pdn').onclick=()=>{k.price=Math.max(lo,k.price-st);upd()};$('pup').onclick=()=>{k.price=Math.min(hi,k.price+st);upd()};upd();
     if(!k.talked){k.talked=1;talk(k.reg?k.type:'none',line)}$('sell').onclick=()=>ask(+p.value);$('away').onclick=()=>{react('cross');sess.phase='result';sess.msg='You shake your head. They wander off.';rCounter()};
   }else if(sess.phase==='counter'){
     c.innerHTML=bar(k.label,`"Too rich for me. ${sess.offer}g, and that's my final offer."`,'',`<div class="bbtns"><button class="big" id="acc">Take ${sess.offer}g</button><button id="ref">Refuse</button></div>`);
@@ -70,7 +75,17 @@ function makeCust(){
 let LASTPOS=null,REACT=null;
 const UII=Object.fromEntries(['bubble','tick','cross','coin'].map(k=>{const i=new Image();i.src=`assets/ui/${k}.png`;return[k,i]}));
 const react=k=>{REACT={k,t:performance.now()};if(k==='cross')sfx('discard')};
-function setCust(){sess.cust=makeCust();if(!sess.cust.none){sess.cust.pos={x:cx(DOOR.c),y:cy(DOOR.r)+10};sess.cust.path=gpath(solidGrid(S.layout),frontCells(S.layout,sess.cust.slot))||[]}if(sess.cust.none){sess.phase='result';sess.missed.push(sess.cust.type);sess.msg='Has a browse, finds nothing for them, and heads off. Probably to the Iron Crown.';spend(10)}else{sess.phase='haggle';spend(20)}}
+function setCust(){
+  const k=sess.cust=makeCust();k.pos={x:cx(DOOR.c),y:cy(DOOR.r)+12};k.path=[[DOOR.c,DOOR.r]];
+  /* which tables they look at: maybe one other stocked table first, then the one with their item */
+  const tabs=[0,1,2,3].filter(t=>S.shelves.slice(t*3,t*3+3).some(Boolean));
+  const own=k.none?null:Math.floor(k.slot/3),others=tabs.filter(t=>t!==own);
+  k.stages=[];if(others.length&&(k.none||Math.random()<.7))k.stages.push({t:others[ri(others.length)]});
+  if(own!==null)k.stages.push({t:own,take:true});
+  if(!k.stages.length)k.stages.push({t:-1});
+  if(!k.none)k.stages.push({counter:true});
+  sess.phase='browse';spend(k.none?10:20);
+}
 function openShop(){audio();SC='shop';S.phase='evening';S.clock=OPEN_AT;sess={left:custCount(),earned:0,sold:0,missed:[]};save();setCust();rCounter();hud()}
 function nextCust(){audio();sess.left--;if(sess.left<=0||!S.shelves.some(Boolean)||S.clock>=CLOSE_AT){sess.done=true;setPhase('night')}else setCust();rCounter()}
 function ask(p){
@@ -133,9 +148,11 @@ function fits(lay,id){
   for(let r=p.r;r<p.r+f.h;r++)for(let c=p.c;c<p.c+f.w;c++){if(g[r][c])return false;if(r>=12&&c>=11&&c<=13)return false}
   return true;
 }
+const COUNTER_CELLS=[[19,10],[18,10],[20,10],[21,10],[17,10],[19,11],[18,11],[20,11]];
+const cellAtP=p=>[Math.max(0,Math.min(FC-1,Math.round((p.x-FX-4)/CS))),Math.max(0,Math.min(FR-1,Math.round((p.y-FY-6)/CS)))];
 function frontCells(lay,i){const p=lay['t'+i];return[[p.c+2,p.r+3],[p.c+1,p.r+3],[p.c+3,p.r+3],[p.c-1,p.r+1],[p.c+5,p.r+1],[p.c+2,p.r-1]]}
-function gpath(g,goals){
-  const K=(c,r)=>c+','+r,gs=new Set(goals.map(([c,r])=>K(c,r))),seen=new Set([K(DOOR.c,DOOR.r)]),q=[[DOOR.c,DOOR.r,[]]];
+function gpath(g,goals,from){
+  const [c0,r0]=from||[DOOR.c,DOOR.r],K=(c,r)=>c+','+r,gs=new Set(goals.map(([c,r])=>K(c,r))),seen=new Set([K(c0,r0)]),q=[[c0,r0,[]]];
   while(q.length){const [c,r,p]=q.shift();if(gs.has(K(c,r)))return p;
     for(const [dc,dr] of DIRS){const nc=c+dc,nr=r+dr;if(nc<0||nr<0||nc>=FC||nr>=FR||g[nr][nc]||seen.has(K(nc,nr)))continue;seen.add(K(nc,nr));q.push([nc,nr,[...p,[nc,nr]]])}}
   return null;
@@ -196,7 +213,7 @@ function drawShop(t){
   if(D.sign){c.fillStyle='#2b1b11';c.fillRect(112,16,1,4);c.fillRect(130,16,1,4);c.drawImage(A.sign,104,20,34,14);c.fillStyle='#3a2519';c.font='bold 8px "Pixelify Sans",monospace';c.textAlign='center';c.fillText('SMITHY',121,30);c.textAlign='start'}
   c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,172,88,8);c.fillRect(128,172,RW-128,8);
   c.fillStyle='#4a2f1d';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,82,1.5);c.fillRect(128,170.5,RW-134,1.5);
-  c.drawImage(A.mat,92,160,32,12);
+  c.drawImage(A.mat,92,160,32,12);drawFrontDoor(c);
   drawBackDoor(c);
   if(S.webs)cobwebs(c);
   drawMess(c);
@@ -206,18 +223,38 @@ function drawShop(t){
   for(const id of active()){if(FURN[id].flat)continue;const p=L[id],x=FX+p.c*CS,y=FY+p.r*CS;const F=FURN[id];L2.push({y:y+F.h*CS,d:()=>{if(F.img){const i=OBI[id];shad(c,x,y+F.h*CS-3,F.w*CS-2);c.drawImage(i,Math.round(x+(F.w*CS-i.width)/2),y+F.h*CS-i.height)}else if(id[0]==='t')DRAW.t(c,x,y,+id[1]);else DRAW[id](c,x,y)}})}
   L2.push({y:130,d:()=>{shad(c,128,125,70);const ci=fimg('counter');if(ci)c.drawImage(ci,128,105,70,21);else c.drawImage(A.counter,128,100,70,26);const av=WKI.anvil;if(imgOk(av))c.drawImage(av,136,105-av.naturalHeight*.35,av.naturalWidth*.35,av.naturalHeight*.35)}});
   emberShop(c,t,L2);
-  const k=sess&&!sess.done&&sess.phase!=='result'?sess.cust:null;
+  if(BRAM.on){const mv=stepBram();L2.push({y:BRAM.y+.5,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(BRAM.x-6,BRAM.y+2,12,2);drawChar(c,'knight',mv?BRAM.dir:BRAM.dir,mv?Math.floor(t/110)%6:0,BRAM.x,BRAM.y)}})}
+  const k=sess&&sess.cust&&!sess.cust.gone&&(!sess.done||sess.cust.leaving)?sess.cust:null;
   if(k&&k.pos){
     let mv=false;const w=k.path[0];
-    if(w){const gx=cx(w[0]),gy=cy(w[1]),dx=gx-k.pos.x,dy=gy-k.pos.y,d=Math.hypot(dx,dy);if(d>.01)k.dir=dirOf(dx,dy);if(d<=1){k.pos.x=gx;k.pos.y=gy;k.path.shift()}else{k.pos.x+=dx/d;k.pos.y+=dy/d}mv=true}
+    if(w){const gx=cx(w[0]),gy=cy(w[1])+(k.leaving&&k.path.length===1?14:0),dx=gx-k.pos.x,dy=gy-k.pos.y,d=Math.hypot(dx,dy);if(d>.01)k.dir=dirOf(dx,dy);if(d<=1){k.pos.x=gx;k.pos.y=gy;k.path.shift()}else{k.pos.x+=dx/d;k.pos.y+=dy/d}mv=true}
+    else custArrive(k,t);
     const b=mv?(Math.floor(t/120)%2):(Math.sin(t/400)>0?0:1);
-    L2.push({y:k.pos.y+.5,d:()=>{drawChar(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],mv?(k.dir||0):0,mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y)}});
+    L2.push({y:k.pos.y+.5,d:()=>{drawChar(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],mv?(k.dir||0):(k.face??0),mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y);
+      if(k.carry&&!k.paid&&IT[k.item.r])c.drawImage(IT[k.item.r],Math.round(k.pos.x+3),Math.round(k.pos.y-12),10,10)}});
     LASTPOS={x:k.pos.x,y:k.pos.y};
     /* thought bubble: what they're after, once they've reached it */
-    if(!mv&&k.item&&imgOk(UII.bubble)){const bx=Math.round(k.pos.x-12),by=Math.round(k.pos.y-58+Math.sin(t/300));L2.push({y:999,d:()=>{c.drawImage(UII.bubble,bx,by,24,24);c.drawImage(IT[k.item.r],bx+4,by+3,16,16)}})}
+    if(!mv&&k.item&&!k.leaving&&sess.phase==='haggle'&&imgOk(UII.bubble)){const bx=Math.round(k.pos.x-12),by=Math.round(k.pos.y-58+Math.sin(t/300));L2.push({y:999,d:()=>{c.drawImage(UII.bubble,bx,by,24,24);c.drawImage(IT[k.item.r],bx+4,by+3,16,16)}})}
   }
   L2.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   /* reaction pop-up after a sale or a walk-out */
   if(REACT&&LASTPOS){const age=(performance.now()-REACT.t)/1000;if(age>1.6)REACT=null;else{const im=UII[REACT.k];if(imgOk(im))c.drawImage(im,Math.round(LASTPOS.x-7),Math.round(LASTPOS.y-44-age*10),14,14)}}
   if(edit&&sel){const p=L[sel],f=FURN[sel],a=.5+.5*Math.sin(t/150);c.strokeStyle=`rgba(255,207,63,${.5+a*.5})`;c.lineWidth=1;c.strokeRect(FX+p.c*CS+.5,FY+p.r*CS+.5,f.w*CS-1,f.h*CS-1)}
+}
+
+/* a customer reached the end of their walk: look at a table, carry to the counter, or leave */
+function custArrive(k,t){
+  if(k.leaving){k.gone=true;return}
+  if(sess.phase==='result'||sess.done){k.leaving=true;k.path=[...(gpath(solidGrid(S.layout),[[DOOR.c,DOOR.r]],cellAtP(k.pos))||[]),[DOOR.c,DOOR.r]];return}
+  if(sess.phase!=='browse')return;
+  if(k.cur===undefined){k.cur=null}
+  if(k.cur&&!k.wait){k.wait=t+(k.cur.counter?0:1400);k.face=3}
+  if(k.wait&&t<k.wait)return;
+  if(k.cur&&k.cur.take)k.carry=true;
+  if(k.cur&&k.cur.counter){sess.phase='haggle';k.face=3;rCounter();return}
+  k.wait=0;const nx=k.stages.shift();
+  if(!nx){sess.phase='result';sess.missed.push(k.type);sess.msg='Has a browse, finds nothing for them, and heads off. Probably to the Iron Crown.';rCounter();return}
+  k.cur=nx;const g=solidGrid(S.layout);
+  const goals=nx.counter?COUNTER_CELLS:nx.t>=0?frontCells(S.layout,nx.t):[[DOOR.c,DOOR.r-3]];
+  k.path=gpath(g,goals,cellAtP(k.pos))||[];
 }
