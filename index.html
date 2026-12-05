@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ember & Anvil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon192.png">
+<link rel="apple-touch-icon" href="assets/icon192.png">
+<meta name="theme-color" content="#120b08">
+</head>
+<body>
+<main class="game">
+  <section class="panel base" id="p-shop">
+    <div class="scene" id="shopscene"><canvas id="shopc" width="480" height="360"></canvas>
+      <div class="hud">
+        <span class="hpill"><img src="assets/ui/coin.png" alt=""><b id="gold">0</b></span>
+        <span class="hpill"><img id="phicon" src="assets/ui/sun.png" alt=""><span>Day <b id="day">1</b> · <b id="phase">Morning</b></span></span>
+        <span class="hpill"><img src="assets/ui/star.png" alt=""><b id="rep">0</b></span>
+      </div>
+      <button id="note" class="note" hidden><span class="pin"></span>While you slept</button>
+      <div id="tip" class="tip" hidden></div>
+      <div id="dlg" class="dlg" hidden><div id="dlgwho" class="who"></div><div id="dlgtxt"></div><div class="tapmore">tap</div></div><div id="sheet" class="sheet" hidden></div></div>
+    <div class="card counter" id="counter"></div>
+  </section>
+
+  <section class="panel full" id="p-mine" hidden>
+    <div id="mout"></div>
+    <div id="min" hidden>
+      <div class="mhud"><span class="hpill">Floor <b id="floor">1</b></span><span class="hpill stapill"><span class="sta"><span id="stabar"></span></span><b id="stanum"></b></span></div>
+      <div class="scene" id="minescene"><canvas id="minec" width="288" height="352"></canvas></div>
+      <div class="counter mbar"><div class="chips" id="haul"></div><button class="big" id="climb">Climb out</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="dim" id="dim" hidden></div>
+<section class="panel win" id="p-decor" hidden>
+  <div class="wtop"><span class="wt">Decorate</span><span class="wgold"><img src="assets/ui/coin.png" alt=""><b class="goldv">0</b></span><button class="x" data-close aria-label="Close"></button></div>
+  <div class="wtabs"><button class="on" data-wt="decor">Decor</button><button data-wt="ups">Upgrades</button></div>
+  <div class="wbody">
+    <div class="wpage" data-page="decor"><div id="decor" class="grid"></div></div>
+    <div class="wpage" data-page="ups" hidden><div id="ups" class="list"></div></div>
+  </div>
+</section>
+
+<section class="panel win" id="p-stock" hidden>
+  <div class="wtop"><span class="wt">Stock</span><span class="wgold"><img src="assets/ui/coin.png" alt=""><b class="goldv">0</b></span><button class="x" data-close aria-label="Close"></button></div>
+  <div class="wtabs"><button class="on" data-wt="tables">On the tables</button><button data-wt="goods">Your goods</button></div>
+  <div class="wbody">
+    <div class="wpage" data-page="tables"><div id="shelves" class="shelves"></div></div>
+    <div class="wpage" data-page="goods" hidden><div id="items" class="list"></div></div>
+  </div>
+</section>
+
+<section class="panel win" id="p-forge" hidden>
+  <div class="wtop"><span class="wt">Journal</span><span class="wgold"><img src="assets/ui/coin.png" alt=""><b class="goldv">0</b></span><button class="x" data-close aria-label="Close"></button></div>
+  <div class="wbody">
+    <button class="ghost" id="toWork">Back to the workshop</button>
+    <div class="chips" id="ores"></div>
+    <div class="card" id="fgame" hidden>
+      <p class="lead" id="fname"></p>
+      <canvas id="fcv" width="240" height="150"></canvas>
+      <p class="sub" id="fhint">Tap when the ring lands on the gold circle. Three strikes.</p>
+      <button class="big" id="strike"><span class="hm"></span>Strike!</button>
+      <div id="fdone" hidden>
+        <label class="batch" id="fbatch"><input type="checkbox" id="fall"> <span id="fallt"></span></label>
+        <button class="big" id="fok">Done</button>
+      </div>
+    </div>
+    <div id="recipes" class="list"></div>
+  </div>
+</section>
+
+<section class="panel win" id="p-bag" hidden>
+  <div class="wtop"><span class="wt">Bag</span><span class="wgold"><img src="assets/ui/coin.png" alt=""><b class="goldv">0</b></span><button class="x" data-close aria-label="Close"></button></div>
+  <div class="wtabs"><button class="on" data-wt="mats">Materials</button><button data-wt="gear">Gear</button><button data-wt="opts">Options</button></div>
+  <div class="wbody">
+    <div class="wpage" data-page="mats"><div id="bagmats"></div></div>
+    <div class="wpage" data-page="gear" hidden><div id="weapon"></div></div>
+    <div class="wpage" data-page="opts" hidden><button class="ghost" id="mus">Music on</button><button class="ghost" id="snd">Sound on</button><p class="sub">Version: Prototype v1.18</p><button class="ghost" id="reset">Start over</button></div>
+  </div>
+</section>
+
+<nav class="dock">
+  <button data-t="decor"><img src="assets/ui/i_decor.png" alt="">Decorate</button>
+  <button data-t="stock"><img src="assets/ui/i_stock.png" alt="">Stock</button>
+  <button data-t="forge"><img src="assets/ui/i_journal.png" alt="">Journal</button>
+  <button data-t="bag"><img src="assets/ui/i_bag.png" alt="">Bag</button>
+</nav>
+<div id="toast"></div>
+<div id="fade"></div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/state.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/day.js"></script>
+<script src="js/world.js"></script>
+<script src="js/work.js"></script>
+<script src="js/story.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/forge.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/mine.js"></script>
+<script src="js/main.js"></script>
+<script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
