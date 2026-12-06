@@ -27,6 +27,8 @@ function say(lines,done){
 }
 function showLine(){
   const L=DLG.lines[DLG.i];clearInterval(DLG.t);if(L.fn)L.fn();
+  if(!L.who&&/^\*knock/i.test(L.t))sKnock((L.t.match(/knock/gi)||[]).length);
+  else if(L.ding||(!L.who&&/^You (got|found)|first sale|unlocked|are open/i.test(L.t))){sDing();haptic(30)}
   $('dlgwho').textContent=L.who||'';$('dlgwho').hidden=!L.who;
   const el=$('dlgtxt');el.className=L.who?'':'narr';el.textContent='';
   let k=0,n=0;DLG.typing=true;const v=L.who===S.name?'ember':L.who?'none':null;
@@ -35,7 +37,7 @@ function showLine(){
     if(k>=L.t.length){clearInterval(DLG.t);DLG.typing=false}},26);
 }
 function dlgTap(){
-  if(!DLG)return;
+  if(!DLG)return;audio();sTick();haptic(8);
   if(DLG.typing){clearInterval(DLG.t);DLG.typing=false;$('dlgtxt').textContent=DLG.lines[DLG.i].t;return}
   DLG.i++;
   if(DLG.i>=DLG.lines.length){const d=DLG.done;DLG=null;$('dlg').hidden=true;if(d)d();return}
