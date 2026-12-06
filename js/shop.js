@@ -123,7 +123,7 @@ const BRAM_SRC='assets/portraits/knight.png';
 const ldI=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>{const i=new Image();i.src=v;return[k,i]}));const CHI=ldI(CH_SRC),SLI=ldI(SL_SRC),OBI=ldI(OB_SRC);
 const FOLKS=['farmer','farmer2','farmer3','oldwoman','oldwoman2','oldwoman3','kid','kid2','kid3','guard','guard2','guard3','merchant','merchant2','merchant3'];
 const PX64={...Object.fromEntries(FOLKS.map(k=>[k,`assets/characters/${k}.png`])),smith:'assets/characters/smith.png',knight:'assets/characters/knight.png',rogue:'assets/characters/rogue.png',mage:'assets/characters/mage.png',hunter:'assets/characters/hunter.png'};const PXI=ldI(PX64);
-function drawChar(c,k,dir,f,x,y){const p=PXI[k];if(p&&p.complete){c.drawImage(p,f*64,dir*64,64,64,Math.round(x)-16,Math.round(y-28.5),32,32);return}const i=CHI[k];if(i&&i.complete)c.drawImage(i,f*28,dir*40,28,40,Math.round(x-14),Math.round(y-35),28,40)}
+function drawChar(c,k,dir,f,x,y){const p=PXI[k];if(imgOk(p)){c.drawImage(p,f*64,dir*64,64,64,Math.round(x)-16,Math.round(y-28.5),32,32);return}const i=CHI[k];if(imgOk(i))c.drawImage(i,f*28,dir*40,28,40,Math.round(x-14),Math.round(y-35),28,40)}
 const dirOf=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
 const SLB={slime: 42, bat: 42, golem: 42};
 const MOBN={slime:'slime',bat:'bone slime',golem:'magma slime'};

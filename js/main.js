@@ -1,5 +1,6 @@
 /* ---------- loop + boot ---------- */
-function loop(t){const lk=!!DLG||!S.intro||busy;if(document.body.classList.contains('talking')!==lk)document.body.classList.toggle('talking',lk);if(tab==='shop'||POPS.includes(tab)){drawShop(t);present(t)}if(tab==='mine'&&trip)drawMine(t);if(fg)forgeTick(t);requestAnimationFrame(loop)}
+function loop(t){try{loopBody(t)}catch(e){if(!loop.warned){loop.warned=1;console.error(e)}}requestAnimationFrame(loop)}
+function loopBody(t){const lk=!!DLG||!S.intro||busy;if(document.body.classList.contains('talking')!==lk)document.body.classList.toggle('talking',lk);if(tab==='shop'||POPS.includes(tab)){drawShop(t);present(t)}if(tab==='mine'&&trip)drawMine(t);if(fg)forgeTick(t);}
 document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{audio&&audio();show(tab===b.dataset.t?'shop':b.dataset.t)});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show('shop'));
 $('dim').onclick=()=>show('shop');

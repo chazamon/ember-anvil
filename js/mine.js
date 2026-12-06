@@ -133,7 +133,7 @@ function drawMine(t){
   if(trip.shake>0){c.translate(ri(3)-1,ri(3)-1);trip.shake--}
   floorPass(c);
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)tile(c,G[y][x],x,y);
-  for(const m of trip.mobs){if(m.flash>0&&m.flash--%2)continue;const im=SLI[m.type];if(im&&im.complete)c.drawImage(im,(Math.floor(t/110+m.x)%8)*48,0,48,48,m.x*16-4,m.y*16+15-SLB[m.type]/2,24,24)}
+  for(const m of trip.mobs){if(m.flash>0&&m.flash--%2)continue;const im=SLI[m.type];if(imgOk(im))c.drawImage(im,(Math.floor(t/110+m.x)%8)*48,0,48,48,m.x*16-4,m.y*16+15-SLB[m.type]/2,24,24)}
   drawChar(c,'smith',trip.dir||0,trip.walking?Math.floor(t/90)%6:0,trip.p.x*16+8,trip.p.y*16+15);
   const px=trip.p.x*16+8,py=trip.p.y*16+6;
   /* torchlight in hard steps, no smooth gradient */
