@@ -26,7 +26,7 @@ function say(lines,done){
   $('dlg').hidden=false;showLine();
 }
 function showLine(){
-  const L=DLG.lines[DLG.i];clearInterval(DLG.t);
+  const L=DLG.lines[DLG.i];clearInterval(DLG.t);if(L.fn)L.fn();
   $('dlgwho').textContent=L.who||'';$('dlgwho').hidden=!L.who;
   const el=$('dlgtxt');el.className=L.who?'':'narr';el.textContent='';
   let k=0,n=0;DLG.typing=true;const v=L.who===S.name?'ember':L.who?'none':null;
@@ -193,7 +193,7 @@ function startIntro(){
       {who:'',t:`The cart rattles off, leaving you on Anvil Row with one bag and one very creased letter.`},
       {who:'Mum & Dad',t:`${N}, love. Your uncle's forge is yours now. We can't leave the farm, and there's still money owed on that shop.`},
       {who:'Mum & Dad',t:`He always said you had the knack. Go show them. (Dad says eat something green once a week.)`},
-      {who:N,t:`So this is it. The Gilded Anvil.`},
+      {who:N,t:`So this is it. The Gilded Anvil.`,fn:()=>{SE.dir=3}},
       {who:N,t:`...Somebody's going to have to re-gild it. Guess that's me.`},
       {who:N,t:`And across the road, the Iron Crown. With a queue. Of course it has a queue.`},
       {who:N,t:`Fine. They've got a head start. I've got stubbornness. Runs in the family.`}
