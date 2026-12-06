@@ -1,5 +1,7 @@
 /* ---------- WORLD: Ember walking, the street, dialogue, the opening ---------- */
-let SC='shop',busy=false;
+let SC='shop',busy=false,PEND=0;
+/* a story beat that's about to happen: keeps the guide arrow away until it's done */
+const later=(fn,ms)=>{PEND++;setTimeout(()=>{PEND--;fn()},ms)};
 /* hand-placed 5x7 pixel letters for the signs: one glyph pixel = half a world unit = one real pixel of the frame */
 const GLY={A:['01110','10001','10001','11111','10001','10001','10001'],D:['11110','10001','10001','10001','10001','10001','11110'],
 E:['11111','10000','10000','11110','10000','10000','11111'],G:['01110','10001','10000','10111','10001','10001','01111'],
@@ -207,7 +209,7 @@ function startIntro(){
       {who:N,t:`...Somebody's going to have to re-gild it. Guess that's me.`},
       {who:N,t:`And down the road, the Iron Crown. With a queue. Of course it has a queue.`,fn:()=>{CAMLOOK=CROWN_DOOR.x;SE.dir=2}},
       {who:N,t:`Fine. They've got a head start. I've got stubbornness. Runs in the family.`,fn:()=>{CAMLOOK=null;SE.dir=3}}
-    ],()=>{goInside();setTimeout(()=>say([
+    ],()=>{goInside();later(()=>say([
       {who:N,t:`Oh, Uncle. When did you last pick up a broom?`},
       {who:N,t:`He used to sit me on that counter while he haggled. Never lost a sale. Never once.`},
       {who:N,t:`Right. Sleeves up.`}
@@ -222,11 +224,9 @@ const CROWN_DOOR={x:350,y:132};
 function streetFolk(t,items,c){
   if(!FOLK.next)FOLK.next=t+1500;
   if(t>FOLK.next&&FOLK.list.length<4){FOLK.next=t+4000+Math.random()*6000;
-    const k=FOLK.kinds[Math.floor(Math.random()*FOLK.kinds.length)],y=146+Math.random()*26,left=Math.random()<.5,r=Math.random();
+    const k=FOLK.kinds[Math.floor(Math.random()*FOLK.kinds.length)],y=167+Math.random()*7,left=Math.random()<.5,r=Math.random();
     let w;
-    if(r<.2)w={x:CROWN_DOOR.x,y:CROWN_DOOR.y,tx:left?-12:STW+12,ty:y,k};                 /* comes out of the Crown */
-    else if(r<.4)w={x:left?-12:STW+12,y,tx:CROWN_DOOR.x,ty:CROWN_DOOR.y,k,into:true};  /* heads into the Crown */
-    else w={x:left?-12:STW+12,y,tx:left?STW+12:-12,ty:y,k};                            /* just passing */
+    w={x:left?-12:STW+12,y,tx:left?STW+12:-12,ty:y,k};   /* just passing, on the road in front of the Crown's queue */
     w.sp=.28+Math.random()*.12;FOLK.list.push(w)}
   FOLK.list=FOLK.list.filter(w=>{
     const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<1)return false;

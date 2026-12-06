@@ -30,7 +30,7 @@ function messTap(X,Y){
 }
 function poof(){audio();try{blip&&blip()}catch(e){}}
 function cleanUp(id){
-  const m=messOf(id);S.mess=S.mess.filter(x=>x!==id);spend(15);save();
+  const m=messOf(id);E.dir=3;S.mess=S.mess.filter(x=>x!==id);spend(15);save();
   const name={dust:'Swept up. Achoo.',crate:'Broken crate: kindling now',strawcrate:'Cleared the straw crate',stool:'Stool back on its feet',shelf:'Broken shelf: also kindling'}[m.k];
   if(m.find==='stash'){S.story.carryOre=1;save();
     say([{who:S.name,t:"Straw everywhere... hang on. There's something heavy under here."},{who:S.name,t:'Copper ore! A whole stash of it. Sneaky old man.'},
@@ -66,7 +66,7 @@ function drawFrontDoor(c){
 }
 function bramVisit1(){
   if(S.story.bram1)return;
-  setTimeout(()=>bramArrive([{who:'',t:'*Knock knock*'},{who:S.name,t:"Huh? We're not open... Coming!"}],()=>say([
+  later(()=>bramArrive([{who:'',t:'*Knock knock*'},{who:S.name,t:"Huh? We're not open... Coming!"}],()=>say([
     {who:'',t:'A very large man ducks under the door frame.'},
     {who:'Bram',t:"Easy, easy! Didn't mean to make you jump. Heard someone was in the old smithy again."},
     {who:'Bram',t:"Bram. Your uncle hammered out every dent I ever earned. ...So you're the one he never shut up about."},
@@ -120,7 +120,13 @@ function furnTap(X,Y){
   /* generous tap areas: a margin round each piece plus the hammer icon above it; the closest piece wins */
   const hits=['plant','rack','books','t0','t1','t2','t3'].map(id=>{const b=bbox(id),P=7;
     return(X>=b[0]-P&&X<=b[0]+b[2]+P&&Y>=b[1]-16&&Y<=b[1]+b[3]+P)?{id,d:Math.hypot(X-(b[0]+b[2]/2),Y-(b[1]+b[3]/2))}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
-  for(const {id} of hits.slice(0,1)){
+  if(!hits.length)return false;const id=hits[0].id;
+  /* walk round to the front of it first, face it, then do the job */
+  const p=S.layout[id],d=id==='plant'?{w:2,h:2}:dimOf(id),fc=Math.max(0,Math.min(FC-1,p.c+(d.w>>1))),fr=Math.min(FR-1,p.r+d.h);
+  walkTo(fc,fr,()=>{E.dir=3;furnAct(id)});return true;
+}
+function furnAct(id){
+  {
     if(S.dirt[id]>0){S.dirt[id]--;save();audio();toast(S.dirt[id]===2?'Scrub, scrub...':S.dirt[id]===1?'Nearly there...':'Clean! Still wobbly, but clean.');checkClean();return true}
     if(id==='plant'){if(S.fx.plant){toast('Look at you. Thriving.');return true}
       if(S.story.watered){say([{who:S.name,t:"You've had your drink. Don't get greedy."}]);return true}
@@ -129,7 +135,7 @@ function furnTap(X,Y){
     if(lv===0&&S.day===1){say([{who:S.name,t:"Clean, but it wobbles like a newborn foal. I'll fix it once I've smelted some bars."}]);return true}
     if(lv===0)workCard(`<div class="ptitle">Worn ${n}</div><p class="wsub">${k==='t'?'Wobbly legs and a cracked top. It can\'t hold any stock until it\'s fixed, and customers pay a bit less while your tables look like this.':k==='books'?'Sagging shelves and tatty books. Fixed up, it draws in mages.':'Rickety, with one rusted sword left on it. Fixed up, it draws in warriors.'}</p><button class="wq" id="fxgo" ${S.bars.copper<1?'disabled':''}>Repair it: 1 copper bar</button>${S.bars.copper<1?'<p class="wsub">No copper bars yet. Smelt some ore in the workshop.</p>':''}<button class="wx" id="fxno">Not now</button>`,
       ()=>{$('fxno').onclick=closeWorkCard;$('fxgo').onclick=()=>{if(S.bars.copper<1)return;S.bars.copper--;S.fx[id]=1;save();closeWorkCard();toast(`Repaired the ${n}`);sClang&&sClang();render();
-        if(!S.story.allFixed&&!brokenAll().length){S.story.allFixed=1;save();setTimeout(()=>say([{who:'',t:`*${S.name} wipes the sweat off her forehead*`},
+        if(!S.story.allFixed&&!brokenAll().length){S.story.allFixed=1;save();later(()=>say([{who:'',t:`*${S.name} wipes the sweat off her forehead*`},
           {who:S.name,t:'Phew. Every table stands on its own four legs again.'},{who:S.name,t:"Now they need something on them. To the anvil!"}],()=>render()),300)}}});
     else if(lv===1)workCard(`<div class="ptitle">${n[0].toUpperCase()+n.slice(1)}</div><p class="wsub">Solid again. You could have it properly done up.</p><button class="wq" id="fxgo" ${S.gold<UPG[k]?'disabled':''}>Upgrade it: ${UPG[k]}g</button><button class="wx" id="fxno">Not now</button>`,
       ()=>{$('fxno').onclick=closeWorkCard;$('fxgo').onclick=()=>{if(S.gold<UPG[k])return;S.gold-=UPG[k];S.fx[id]=2;save();closeWorkCard();toast(`Upgraded the ${n}`);render()}});

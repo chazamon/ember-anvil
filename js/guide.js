@@ -39,9 +39,12 @@ const brokenTables=()=>['t0','t1','t2','t3'].filter(k=>!S.fx[k]&&!(S.dirt[k]>0))
 const brokenAll=()=>['t0','t1','t2','t3','rack','books'].filter(k=>!S.fx[k]&&!(S.dirt[k]>0));
 const canForge=()=>RECIPES.some(r=>known(r)&&has(r.need));
 const hasOre=()=>OK.some(m=>S.inv[m]>=ORE_PER_BAR);
+let GQ=0;
 function guideMarks(){
   const M={arrow:null,spark:[]};
-  if(!S.intro||DLG||!$('sheet').hidden||edit)return M;
+  /* nothing while someone's talking, a scene is playing out, or one is about to start; then a short pause */
+  const now=performance.now();if(DLG||busy||PEND>0||(typeof BRAM!=='undefined'&&BRAM.on)||CAMLOOK!==null)GQ=now;
+  if(!S.intro||now-GQ<900||!$('sheet').hidden||edit)return M;
   if(SC==='shop'){
     if(sess&&!sess.done)return M;
     const plantNeeds=!S.fx.plant&&!S.story.watered;
@@ -52,7 +55,9 @@ function guideMarks(){
       M.spark.push(...jobs);
       /* stick with one job until it's done, so the arrow doesn't hop about as Ember walks past things */
       if(jobs.length){let a=jobs.find(j=>j.k===GLOCK);
-        if(!a){const ex=E.x+ROX,ey=E.y;a=jobs.reduce((p,q)=>Math.hypot(q.x-ex,q.y-ey)<Math.hypot(p.x-ex,p.y-ey)?q:p);GLOCK=a.k}
+        /* order: scrub the furniture, then the cobwebs, then the clutter (the straw crate with the stash comes last) */
+        if(!a){const ex=E.x+ROX,ey=E.y,stash=S.mess.find(id=>messOf(id).find==='stash'),grp=[jobs.filter(j=>j.k[0]==='d'),jobs.filter(j=>j.k[0]==='w'),jobs.filter(j=>j.k[0]==='m'&&j.k!=='m'+stash),jobs.filter(j=>j.k==='m'+stash)].find(g=>g.length)||jobs;
+          a=grp.reduce((p,q)=>Math.hypot(q.x-ex,q.y-ey)<Math.hypot(p.x-ex,p.y-ey)?q:p);GLOCK=a.k}
         M.arrow=a}
       else if(S.story.carryOre)M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
       return M;
