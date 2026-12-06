@@ -9,7 +9,7 @@ function rCounter(){
   const c=$('counter');
   const bar=(lead,sub,btns,extra='')=>`<div class="brow"><div class="bt"><p class="lead">${lead}</p>${sub?`<p class="sub">${sub}</p>`:''}</div>${btns}</div>${extra}`;
   if(edit){
-    c.innerHTML=bar(sel?`Moving: ${FURN[sel].n}`:'Move furniture',sel?'Tap where it should go.':'Tap a piece to pick it up.','<button class="big" id="done">Done</button>','<div class="bbtns"><button id="dflt">Reset layout</button></div>');
+    c.innerHTML=bar(sel?`Moving: ${FURN[sel].n}`:'Move furniture',sel?'Drag it, tap the arrows, or tap an empty spot.':'Drag any piece, or tap one to pick it.','<button class="big" id="done">Done</button>','<div class="bbtns"><button id="dflt">Reset layout</button></div>');
     $('done').onclick=()=>{edit=false;sel=null;rCounter()};$('dflt').onclick=()=>{S.layout=JSON.parse(JSON.stringify(DEF_LAYOUT));sel=null;save();toast('Layout reset')};return;
   }
   if(SC==='work'){
@@ -170,7 +170,7 @@ $('shopc').addEventListener('scenetap',e=>{
   const ids=active().sort((a,b)=>(FURN[a].flat?-999:S.layout[b].r)-(FURN[b].flat?-999:S.layout[a].r));
   const hit=ids.find(id=>{const [x,y,w,h]=bbox(id);return X>=x&&X<x+w&&Y>=y&&Y<y+h});
   if(!sel||(hit&&hit!==sel&&!FURN[hit].flat)){if(hit){sel=hit;rCounter()}return}
-  if(hit===sel){sel=null;rCounter();return}
+  if(hit===sel)return;
   const f=FURN[sel],lay=JSON.parse(JSON.stringify(S.layout));
   lay[sel]={c:Math.round((X-FX)/CS-f.w/2),r:Math.round((Y-FY)/CS-f.h/2)};
   if(!fits(lay,sel))return toast('Doesn’t fit there');
@@ -241,7 +241,7 @@ function drawShop(t){
   L2.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   /* reaction pop-up after a sale or a walk-out */
   if(REACT&&LASTPOS){const age=(performance.now()-REACT.t)/1000;if(age>1.6)REACT=null;else{const im=UII[REACT.k];if(imgOk(im))c.drawImage(im,Math.round(LASTPOS.x-7),Math.round(LASTPOS.y-44-age*10),14,14)}}
-  if(edit&&sel){const p=L[sel],f=FURN[sel],a=.5+.5*Math.sin(t/150);c.strokeStyle=`rgba(255,207,63,${.5+a*.5})`;c.lineWidth=1;c.strokeRect(FX+p.c*CS+.5,FY+p.r*CS+.5,f.w*CS-1,f.h*CS-1)}
+  if(edit&&sel){const p=L[sel],f=FURN[sel],a=.5+.5*Math.sin(t/150);c.strokeStyle=EDRAG.on&&EDRAG.moved?(EDRAG.ok?'#6fdc5a':'#ff5a4a'):`rgba(255,207,63,${.5+a*.5})`;c.lineWidth=1;c.strokeRect(FX+p.c*CS+.5,FY+p.r*CS+.5,f.w*CS-1,f.h*CS-1)}
 }
 
 /* a customer reached the end of their walk: look at a table, carry to the counter, or leave */
@@ -260,3 +260,23 @@ function custArrive(k,t){
   const goals=nx.counter?COUNTER_CELLS:nx.t>=0?frontCells(S.layout,nx.t):[[DOOR.c,DOOR.r-3]];
   k.path=gpath(g,goals,cellAtP(k.pos))||[];
 }
+
+/* ---- furniture editing: nudge one square, or press and drag ---- */
+function tryMove(id,c,r,quiet){
+  const lay=JSON.parse(JSON.stringify(S.layout));lay[id]={c,r};
+  if(!fits(lay,id)){if(!quiet)toast('Doesn’t fit there');return false}
+  if(!reachable(lay)){if(!quiet)toast('That would block a table off');return false}
+  S.layout=lay;save();return true}
+function nudge(dc,dr){if(!sel)return;const p=S.layout[sel];if(tryMove(sel,p.c+dc,p.r+dr)){sTick&&sTick();haptic&&haptic(8)}}
+const EDRAG={on:false};
+function pieceAt(X,Y){const ids=active().filter(id=>!FURN[id].flat).sort((a,b)=>S.layout[b].r-S.layout[a].r);
+  return ids.find(id=>{const [x,y,w,h]=bbox(id);return X>=x-3&&X<x+w+3&&Y>=y-3&&Y<y+h+3})}
+function editDown(X,Y){const id=pieceAt(X,Y);if(!id)return false;const p=S.layout[id];
+  Object.assign(EDRAG,{on:true,id,c0:p.c,r0:p.r,ox:X-(FX+p.c*CS),oy:Y-(FY+p.r*CS),moved:false,ok:true});return true}
+function editMove(X,Y){if(!EDRAG.on)return;const c=Math.round((X-EDRAG.ox-FX)/CS),r=Math.round((Y-EDRAG.oy-FY)/CS),p=S.layout[EDRAG.id];
+  if(c===p.c&&r===p.r)return;EDRAG.moved=true;sel=EDRAG.id;
+  const lay=JSON.parse(JSON.stringify(S.layout));lay[EDRAG.id]={c,r};EDRAG.ok=fits(lay,EDRAG.id)&&reachable(lay);
+  S.layout[EDRAG.id]={c,r}}
+function editUp(){if(!EDRAG.on)return false;const moved=EDRAG.moved;EDRAG.on=false;
+  if(moved){if(EDRAG.ok){save();sTick&&sTick();toast('Placed')}else{S.layout[EDRAG.id]={c:EDRAG.c0,r:EDRAG.r0};toast('Doesn’t fit there')}rCounter()}
+  return moved}

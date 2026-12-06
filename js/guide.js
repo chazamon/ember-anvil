@@ -107,7 +107,16 @@ function drawSpark(c,sx,sy,u,t,i){
   c.fillRect(x-u/2,y-s*u-u/2,u,(2*s+1)*u);c.fillRect(x-s*u-u/2,y-u/2,(2*s+1)*u,u);
   c.fillStyle='#ffcf3f';c.fillRect(x-u/2,y-u/2,u,u);
 }
+function drawNudge(c){CAM.nudge=null;if(!edit||!sel||EDRAG.on)return;
+  const [x,y,w,h]=bbox(sel),k=CAM.k,u=Math.max(3,Math.round(k*.9)),S2=(X,Y)=>({x:(X+ROX-CAM.x)*k,y:Y*k});
+  const cx=x+w/2,cy=y+h/2,pts=[[0,-1,cx,y-8],[0,1,cx,y+h+8],[-1,0,x-8,cy],[1,0,x+w+8,cy]];CAM.nudge=[];
+  const AR={'0,-1':['..#..','.###.','#####','.###.','.###.'],'0,1':['.###.','.###.','#####','.###.','..#..'],
+    '-1,0':['..#..','.####','#####','.####','..#..'],'1,0':['..#..','####.','#####','####.','..#..']};
+  for(const [dc,dr,X,Y] of pts){const p=S2(X,Y),R=8*u;
+    c.fillStyle='rgba(18,11,8,.75)';c.fillRect(p.x-R/2,p.y-R/2,R,R);
+    pix(c,AR[dc+','+dr],p.x-2.5*u,p.y-2.5*u,u,'#ffcf3f');CAM.nudge.push({dc,dr,x:p.x-R/2,y:p.y-R/2,w:R,h:R})}}
 function drawGuide(c,t){
+  drawNudge(c);
   const M=guideMarks(),k=CAM.k,u=Math.max(2,Math.round(k*.8)),S2=p=>({x:(p.x-CAM.x)*k,y:p.y*k});
   M.spark.forEach((p,i)=>{if(M.arrow&&p.x===M.arrow.x&&p.y===M.arrow.y)return;const s=S2(p);if(s.x>0&&s.x<CAM.W)drawSpark(c,s.x,s.y,u,t,i)});
   CAM.edge=null;CAM.target=M.arrow;
@@ -149,14 +158,20 @@ function autoTips(){
 /* ---- touch on the scene: a tap acts, a sideways drag looks around ----
    Taps are handed to the scene handlers as a 'scenetap' event. Tapping the edge arrow acts on what it points at. */
 (()=>{const V=$('shopc');let st=null;
-  V.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,cam:CAM.pan,drag:false};V.setPointerCapture(e.pointerId)});
-  V.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x;
+  const room=e=>{const p=scenePoint(e);return{X:p.X-ROX,Y:p.Y}};
+  const nudgeHit=e=>{if(!CAM.nudge)return null;const r=V.getBoundingClientRect(),d=CAM.W/r.width,px=(e.clientX-r.left)*d,py=(e.clientY-r.top)*d;
+    return CAM.nudge.find(n=>px>=n.x-6&&px<=n.x+n.w+6&&py>=n.y-6&&py<=n.y+n.h+6)};
+  V.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,cam:CAM.pan,drag:false,ed:false};V.setPointerCapture(e.pointerId);
+    if(edit&&SC==='shop'&&!nudgeHit(e)){const p=room(e);st.ed=editDown(p.X,p.Y)}});
+  V.addEventListener('pointermove',e=>{if(!st)return;if(st.ed){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>6){const p=room(e);editMove(p.X,p.Y)}return}const dx=e.clientX-st.x;
     if(!st.drag&&Math.abs(dx)>22&&Math.abs(dx)>Math.abs(e.clientY-st.y)*1.5)st.drag=true;
     if(st.drag){CAM.dragging=true;const r=V.getBoundingClientRect();CAM.pan=st.cam-dx/r.width*CAM.vw}});
   V.addEventListener('pointerup',e=>{if(!st)return;const s0=st;st=null;CAM.dragging=false;if(s0.drag)return;
+    if(s0.ed&&editUp())return;
+    const nh=edit&&nudgeHit(e);if(nh){nudge(nh.dc,nh.dr);return}
     let x=e.clientX,y=e.clientY;const r=V.getBoundingClientRect(),d=CAM.W/r.width,ed=CAM.edge;
     if(ed&&CAM.target){const px=(x-r.left)*d,py=(y-r.top)*d;
       if(px>=ed.x&&px<=ed.x+ed.w&&py>=ed.y&&py<=ed.y+ed.h){x=r.left+(CAM.target.x+0-CAM.x)/CAM.vw*r.width;y=r.top+(CAM.target.y+6)/180*r.height}}
     CAM.pan=0;V.dispatchEvent(Object.assign(new Event('scenetap'),{clientX:x,clientY:y}))});
-  V.addEventListener('pointercancel',()=>{st=null;CAM.dragging=false});
+  V.addEventListener('pointercancel',()=>{st=null;CAM.dragging=false;if(EDRAG.on){EDRAG.on=false;S.layout[EDRAG.id]={c:EDRAG.c0,r:EDRAG.r0}}});
 })();
