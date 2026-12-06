@@ -14,7 +14,7 @@ const WE={x:108,y:160,tx:null,ty:null,dir:3,moving:false,then:null,carry:null};
 if(!S.bars)S.bars={copper:0,iron:0,silver:0,gold:0,crystal:0};
 if(S.furnace===undefined)S.furnace=null;
 
-function goWork(){sCreak();SC='work';WE.x=108;WE.y=168;WE.dir=3;WE.tx=null;if(S.story.carryOre)WE.carry={copper:12};wWalk(108,150);show('shop')}
+function goWork(){sCreak();SC='work';WE.x=108;WE.y=168;WE.dir=3;WE.tx=null;if(S.story.carryOre)WE.carry={copper:16};wWalk(108,150);show('shop')}
 function leaveWork(){sCreak();SC='shop';E.x=cx(21);E.y=cy(0);E.dir=0;E.path=[];walkTo(HOME.c,HOME.r);render()}
 function wWalk(x,y,then){WE.tx=Math.max(14,Math.min(RW-14,x));WE.ty=Math.max(72,Math.min(170,y));WE.then=then||null}
 const furnDone=()=>S.furnace&&Date.now()>=S.furnace.t0+S.furnace.dur;
@@ -33,10 +33,10 @@ function workTap(X,Y){
 }
 /* ---- the ore pile: choose a metal, carry the whole pile in one trip ---- */
 function pickOre(){
-  if(S.story.carryOre){S.inv.copper+=12;S.story.carryOre=0;S.story.oreStored=1;WE.carry=null;save();
+  if(S.story.carryOre){S.inv.copper+=16;S.story.carryOre=0;S.story.oreStored=1;WE.carry=null;save();
     const more=S.day===1&&jobsLeft()>0;
-    return say(more?[{who:S.name,t:"There. Twelve copper ore, safe on the pile."},{who:S.name,t:"Right. Back to the cleaning."}]
-      :[{who:S.name,t:"There. Twelve copper ore, safe on the pile."},{who:S.name,t:"And that's me done. My arms feel like wet rope. I need some rest."}],()=>{if(S.day===1)checkClean()})}
+    return say(more?[{who:S.name,t:"There. Sixteen copper ore, safe on the pile."},{who:S.name,t:"Right. Back to the cleaning."}]
+      :[{who:S.name,t:"There. Sixteen copper ore, safe on the pile."},{who:S.name,t:"And that's me done. My arms feel like wet rope. I need some rest."}],()=>{if(S.day===1)checkClean()})}
   if(WE.carry)return say([{who:S.name,t:'Hands full already. Furnace first.'}]);
   const have=OK.filter(m=>S.inv[m]>=ORE_PER_BAR);
   if(!have.length)return say([{who:S.name,t:OK.some(m=>S.inv[m]>0)?"Not enough for a bar. It takes two ore.":"Empty. The mines can fix that in the morning."}]);

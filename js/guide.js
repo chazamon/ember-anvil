@@ -35,6 +35,7 @@ function present(t){
 const R2F=(x,y)=>({x:x+ROX,y});                       /* room coords to frame coords */
 const topOf=b=>R2F(b[0]+b[2]/2,b[1]);
 const brokenTables=()=>['t0','t1','t2','t3'].filter(k=>!S.fx[k]&&!(S.dirt[k]>0));
+const brokenAll=()=>['t0','t1','t2','t3','rack','books'].filter(k=>!S.fx[k]&&!(S.dirt[k]>0));
 const canForge=()=>RECIPES.some(r=>known(r)&&has(r.need));
 const hasOre=()=>OK.some(m=>S.inv[m]>=ORE_PER_BAR);
 function guideMarks(){
@@ -45,7 +46,7 @@ function guideMarks(){
     const plantNeeds=!S.fx.plant&&!S.story.watered;
     if(plantNeeds)M.spark.push(topOf(bbox('plant')));
     if(S.day===1){
-      const jobs=[...S.mess.map(id=>topOf(messBox(messOf(id)))),...(S.webs?[R2F(22,14),R2F(RW-22,14)]:[]),
+      const jobs=[...S.mess.map(id=>topOf(messBox(messOf(id)))),...webList().map(id=>{const W=webOf(id);return R2F(W.x+W.w/2,W.y+W.h)}),
         ...DIRTY.filter(k=>S.dirt[k]>0).map(k=>topOf(bbox(k)))];
       M.spark.push(...jobs);
       if(jobs.length){const ex=E.x+ROX,ey=E.y;M.arrow=jobs.reduce((a,b)=>Math.hypot(b.x-ex,b.y-ey)<Math.hypot(a.x-ex,a.y-ey)?b:a)}
@@ -53,7 +54,7 @@ function guideMarks(){
       return M;
     }
     if(S.phase==='morning'&&!S.mined){M.arrow=R2F(108,150);return M}
-    const bt=brokenTables();
+    const bt=brokenAll();
     if(bt.length&&S.bars.copper>=1){M.arrow=topOf(bbox(bt[0]));M.arrow.y-=12;bt.slice(1).forEach(k=>M.spark.push(topOf(bbox(k))));return M}
     if(!S.items.length&&!S.shelves.some(Boolean)&&(hasOre()||canForge()||furnDone()))M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
     return M;
@@ -74,6 +75,7 @@ function guideMarks(){
     if(WE.carry||furnDone()){M.arrow=at('furnace');return M}
     if(!S.lit&&(hasOre()||S.day===1)){M.arrow=at('furnace');return M}
     if(hasOre()&&!S.furnace){M.arrow=at('orepile');if(canForge())M.spark.push(at('anvil'));return M}
+    if(!S.story.forged1&&brokenAll().length&&S.bars.copper>=1){M.arrow=door;return M}
     if(canForge()){M.arrow=at('anvil');return M}
     if(S.furnace)M.spark.push(at('furnace'));
     if(S.day===1||S.items.length)M.arrow=door;
@@ -132,10 +134,11 @@ function autoTips(){
     if(S.story.carryOre&&jobsLeft()===1)return tip('carry','Last job: carry the ore out the back door.');
     if(S.day>1&&S.phase==='morning'&&!S.mined)return tip('go','Out the front door, then follow the road to the mines.');
     if(S.items.length&&freeSlot()>=0)return tip('stock','Put your new piece out on a table: tap Stock.');
-    if(S.day>1&&brokenTables().length&&S.bars.copper>=1)return tip('fix','Tap a wobbly table to fix it with a copper bar.');
+    if(S.day>1&&brokenAll().length&&S.bars.copper>=1)return tip('fix','Tap anything with a hammer over it to fix it. One copper bar each.');
   }
   if(SC==='street'&&S.phase==='morning'&&!(S.paper&&S.paper.day===S.day&&S.paper.read))return tip('board',"The noticeboard has today's news.");
   if(SC==='street'&&S.day>1&&S.phase==='morning'&&!S.mined)return tip('road','The mines are down the road on the right.');
+  if(SC==='work'&&S.day>1&&!S.story.forged1&&brokenAll().length&&S.bars.copper>=1&&!hasOre()&&!S.furnace)return tip('fixfirst','Bars ready! Fix up the shop first, then forge.');
   if(SC==='work'&&S.day>1&&hasOre())return tip('smelt','Ore pile, then furnace, then anvil.');
 }
 

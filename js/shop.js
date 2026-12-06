@@ -180,7 +180,7 @@ const shad=(c,x,y,w)=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x+2,y,w,3)};
 /* furniture art by repair level: 0 worn, 1 repaired, 2 upgraded */
 const FURI=Object.fromEntries('plant0 plant1 table0 table1 table2 booksweb books0 books1 books2 rack0 rack1 rack2 counter'.split(' ').map(k=>{const i=new Image();i.src=`assets/furn/${k}.png`;return[k,i]}));
 const fimg=k=>{const i=FURI[k];return i.complete&&i.naturalWidth?i:null};
-const fkey=id=>id[0]==='t'?'table'+(S.fx[id]||0):id==='plant'?'plant'+(S.fx.plant?1:0):id==='books'?(S.webs&&!S.fx.books?'booksweb':'books'+(S.fx.books||0)):'rack'+(S.fx.rack||0);
+const fkey=id=>id[0]==='t'?'table'+(S.fx[id]||0):id==='plant'?'plant'+(S.fx.plant?1:0):id==='books'?(webList().length&&!S.fx.books?'booksweb':'books'+(S.fx.books||0)):'rack'+(S.fx.rack||0);
 /* drawn rectangle for each piece, in room coords */
 const FSC={t:.667,plant:.5,books:.5,rack:.6};
 const FDR={};for(const id of ['t0','t1','t2','t3','plant','books','rack'])FDR[id]=(x,y)=>{const i=FURI[fkey(id)],s=FSC[id[0]==='t'?'t':id],w=(i.naturalWidth||60)*s,h=(i.naturalHeight||40)*s;
@@ -216,7 +216,7 @@ function drawShop(t){
   c.fillStyle='#4a2f1d';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,82,1.5);c.fillRect(128,170.5,RW-134,1.5);
   c.drawImage(A.mat,92,160,32,12);drawFrontDoor(c);
   drawBackDoor(c);
-  if(S.webs)cobwebs(c);
+  if(webList().length)cobwebs(c);
   drawMess(c);
   if(D.rug)c.drawImage(A.rug,FX+L.rug.c*CS,FY+L.rug.r*CS,112,56);
   if(edit){c.fillStyle='rgba(255,255,255,.08)';for(let r=0;r<=FR;r++)c.fillRect(FX,FY+r*CS,FC*CS,.5);for(let k=0;k<=FC;k++)c.fillRect(FX+k*CS,FY,.5,FR*CS)}

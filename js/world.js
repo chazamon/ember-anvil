@@ -75,11 +75,15 @@ function emberShop(c,t,L2){
   L2.push({y:E.y+off,d:()=>{drawChar(c,'smith',E.moving?E.dir:(cell.r<=5&&cell.c>=15?0:E.dir),E.moving?Math.floor(t/110)%6:0,E.x,E.y+off-bob);
     if(S.story&&S.story.carryOre){const oi=WKI.ore_copper;if(imgOk(oi))c.drawImage(oi,Math.round(E.x-8),Math.round(E.y+off-40),16,16)}}});
 }
+/* six cobwebs, each its own little job */
+const WEBS=[{id:'tl',x:6,y:0,w:30,h:27},{id:'tr',x:172,y:0,w:30,h:27,flip:1},{id:'bl',x:6,y:48,w:22,h:20,a:.8},{id:'br',x:178,y:48,w:22,h:20,flip:1,a:.8},
+  {id:'s1',x:92,y:0,w:12,h:30,strand:1},{id:'s2',x:130,y:0,w:10,h:26,strand:1}];
+const webList=()=>Array.isArray(S.webs)?S.webs:(S.webs?WEBS.map(w=>w.id):[]);
+const webOf=id=>WEBS.find(w=>w.id===id);
 function cobwebs(c){
   const w=STI.cobweb,h=STI.strand;if(!imgOk(w))return;
-  c.drawImage(w,6,0,30,27);c.save();c.translate(RW-6,0);c.scale(-1,1);c.drawImage(w,0,0,30,27);c.restore();
-  c.globalAlpha=.8;c.drawImage(w,6,48,22,20);c.save();c.translate(RW-8,48);c.scale(-1,1);c.drawImage(w,0,0,22,20);c.restore();c.globalAlpha=1;
-  if(imgOk(h)){c.drawImage(h,92,0,12,30);c.drawImage(h,130,0,10,26)}
+  for(const id of webList()){const W=webOf(id);if(!W)continue;const im=W.strand?h:w;if(!imgOk(im))continue;
+    c.globalAlpha=W.a||1;if(W.flip){c.save();c.translate(W.x+W.w,W.y);c.scale(-1,1);c.drawImage(im,0,0,W.w,W.h);c.restore()}else c.drawImage(im,W.x,W.y,W.w,W.h);c.globalAlpha=1}
 }
 const BACKDOOR={x:170,y:14,w:26,h:34};
 function drawBackDoor(c){const i=STI.backdoor;if(imgOk(i))c.drawImage(i,BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h)}

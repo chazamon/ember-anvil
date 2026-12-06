@@ -35,14 +35,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(b.closest('.dock'))return;if(b.closest('.wtabs'))return sfx('hover');if(b.matches('[data-close]'))return sfx('draw');sfx('play')},true);
 
 /* ---- small made-in-code sounds for the text boxes ---- */
-function tone(f,t0,dur,type,vol){const a=audio();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+function note(f,t0,dur,type,vol){const a=audio();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
 /* "you got something good": two bright notes and a shimmer */
-function sDing(){tone(1319,0,.35,'triangle',.16);tone(1976,.09,.5,'triangle',.13);tone(2637,.09,.4,'sine',.05)}
+function sDing(){note(1319,0,.35,'triangle',.16);note(1976,.09,.5,'triangle',.13);note(2637,.09,.4,'sine',.05)}
 /* a soft tick for tapping to the next line */
-function sTick(){tone(1700,0,.03,'square',.025)}
+function sTick(){note(1700,0,.03,'square',.025)}
 /* knuckles on a wooden door */
-function sKnock(n){for(let i=0;i<(n||3);i++){tone(150,i*.16,.09,'triangle',.3);tone(90,i*.16,.12,'sine',.25)}}
+function sKnock(n){for(let i=0;i<(n||3);i++){note(150,i*.16,.09,'triangle',.3);note(90,i*.16,.12,'sine',.25)}}
 /* a very short buzz on phones that support it */
 function haptic(ms){try{if(SOUND&&navigator.vibrate)navigator.vibrate(ms||8)}catch(e){}}

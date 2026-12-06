@@ -8,8 +8,9 @@ const MS=.5;
 const messOf=id=>MESS0.find(m=>m.id===id);
 function messBox(m){const i=CLI[m.k];const w=(i.naturalWidth||40)*MS,h=(i.naturalHeight||30)*MS;return[m.x-w/2,m.b-h,w,h]}
 const DIRTY=['t0','t1','t2','t3','books','rack'];
-const jobsLeft=()=>S.mess.length+(S.webs?1:0)+DIRTY.filter(k=>S.dirt[k]>0).length+(S.story.oreStored?0:1);
-const JOBS=MESS0.length+1+DIRTY.length+1;
+const jobsLeft=()=>S.mess.length+webList().length+DIRTY.filter(k=>S.dirt[k]>0).length+(S.story.oreStored?0:1);
+const JOBS=MESS0.length+WEBS.length+DIRTY.length+1;
+if(!Array.isArray(S.webs))S.webs=S.webs?WEBS.map(w=>w.id):[];
 const cellAt=(x,y)=>({c:Math.max(0,Math.min(FC-1,Math.round((x-FX-4)/CS))),r:Math.max(0,Math.min(FR-1,Math.round((y-FY-6)/CS)))});
 
 function drawMess(c){
@@ -21,7 +22,10 @@ function messTap(X,Y){
   if(S.day!==1)return false;
   for(const id of S.mess){const m=messOf(id);const b=messBox(m);
     if(X>=b[0]-3&&X<=b[0]+b[2]+3&&Y>=b[1]-3&&Y<=b[1]+b[3]+3){const t=cellAt(m.x,m.b+6);walkTo(t.c,t.r,()=>cleanUp(id));return true}}
-  if(S.webs&&Y<=30&&(X<=40||X>=RW-40||(X>=88&&X<=142))){walkTo(10,1,()=>{S.webs=false;spend(15);save();toast('Cobwebs gone. Sorry, spiders.');poof();checkClean()});return true}
+  for(const id of webList()){const W=webOf(id);if(!(X>=W.x-8&&X<=W.x+W.w+8&&Y<=W.y+W.h+12))continue;
+    const cc=Math.max(1,Math.min(FC-2,Math.round((W.x+W.w/2-FX-4)/CS))),rr=W.y>=40?Math.min(FR-1,Math.round((W.y+W.h-FY)/CS)+1):0;
+    walkTo(cc,rr,()=>{E.dir=3;S.webs=webList().filter(x=>x!==id);spend(4);save();sTick();haptic(12);
+      toast(S.webs.length?['Swish. One down.','Sorry, spider.','Down it comes.','Achoo! Dusty.','Another one gone.'][S.webs.length%5]:'Cobwebs gone. Sorry, spiders.');poof();checkClean()});return true}
   return false;
 }
 function poof(){audio();try{blip&&blip()}catch(e){}}
@@ -105,7 +109,7 @@ function bramBuy(){
 function day1Card(c){
   const left=jobsLeft(),done=JOBS-left;
   c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done`:'Time for some sleep.'}</p></div>${left?'':'<button class="big pulse" id="sleep1">Sleep</button>'}</div>`;
-  if($('sleep1'))$('sleep1').onclick=()=>{if(S.story.carryOre){S.inv.copper+=12;S.story.carryOre=0;S.story.oreStored=1}S.mess=[];S.webs=false;for(const k of DIRTY)S.dirt[k]=0;endDay()};
+  if($('sleep1'))$('sleep1').onclick=()=>{if(S.story.carryOre){S.inv.copper+=16;S.story.carryOre=0;S.story.oreStored=1}S.mess=[];S.webs=[];for(const k of DIRTY)S.dirt[k]=0;endDay()};
 }
 
 /* ---- repairing and upgrading the shop furniture ---- */
@@ -121,7 +125,9 @@ function furnTap(X,Y){
     const k=id[0]==='t'?'t':id,lv=S.fx[id]||0,n=FIXN[k];
     if(lv===0&&S.day===1){say([{who:S.name,t:"Clean, but it wobbles like a newborn foal. I'll fix it once I've smelted some bars."}]);return true}
     if(lv===0)workCard(`<div class="ptitle">Worn ${n}</div><p class="wsub">${k==='t'?'Wobbly legs and a cracked top. It can\'t hold any stock until it\'s fixed, and customers pay a bit less while your tables look like this.':k==='books'?'Sagging shelves and tatty books. Fixed up, it draws in mages.':'Rickety, with one rusted sword left on it. Fixed up, it draws in warriors.'}</p><button class="wq" id="fxgo" ${S.bars.copper<1?'disabled':''}>Repair it: 1 copper bar</button>${S.bars.copper<1?'<p class="wsub">No copper bars yet. Smelt some ore in the workshop.</p>':''}<button class="wx" id="fxno">Not now</button>`,
-      ()=>{$('fxno').onclick=closeWorkCard;$('fxgo').onclick=()=>{if(S.bars.copper<1)return;S.bars.copper--;S.fx[id]=1;save();closeWorkCard();toast(`Repaired the ${n}`);render()}});
+      ()=>{$('fxno').onclick=closeWorkCard;$('fxgo').onclick=()=>{if(S.bars.copper<1)return;S.bars.copper--;S.fx[id]=1;save();closeWorkCard();toast(`Repaired the ${n}`);sClang&&sClang();render();
+        if(!S.story.allFixed&&!brokenAll().length){S.story.allFixed=1;save();setTimeout(()=>say([{who:'',t:`*${S.name} wipes the sweat off her forehead*`},
+          {who:S.name,t:'Phew. Every table stands on its own four legs again.'},{who:S.name,t:"Now they need something on them. To the anvil!"}],()=>render()),300)}}});
     else if(lv===1)workCard(`<div class="ptitle">${n[0].toUpperCase()+n.slice(1)}</div><p class="wsub">Solid again. You could have it properly done up.</p><button class="wq" id="fxgo" ${S.gold<UPG[k]?'disabled':''}>Upgrade it: ${UPG[k]}g</button><button class="wx" id="fxno">Not now</button>`,
       ()=>{$('fxno').onclick=closeWorkCard;$('fxgo').onclick=()=>{if(S.gold<UPG[k])return;S.gold-=UPG[k];S.fx[id]=2;save();closeWorkCard();toast(`Upgraded the ${n}`);render()}});
     else toast(`The ${n} looks great.`);
