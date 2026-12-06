@@ -66,11 +66,11 @@ function itBox(r){if(ITB[r])return ITB[r];const s=IT[r];if(!s||!s.width)return n
   for(let y=0;y<W;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return null;return ITB[r]={im,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,long:(y1-y0+1)>(x1-x0+1)*1.4}}
 function tableIcon(c,r,cx,cy){const b=itBox(r);if(!b)return;
-  const X=Math.round(cx*2)/2,Y=Math.round(cy*2)/2;
-  c.fillStyle='#5a3e26';c.fillRect(X-4.5,Y-1.5,9,4);c.fillStyle='#b8a07a';c.fillRect(X-4,Y-1.5,8,3.5);c.fillStyle='#9c845f';c.fillRect(X-4,Y+1.5,8,.5);
-  c.save();c.translate(Math.round(cx),Math.round(cy));
-  if(b.long){const k=b.im.width>=32?.25:.5,L=b.h*k,T=b.w*k;c.rotate(Math.PI/2);c.drawImage(b.im,b.x,b.y,b.w,b.h,-T/2,-L/2,T,L)}
-  else{const L=6.5,k=L/Math.max(b.w,b.h);c.scale(1,.62);c.drawImage(b.im,b.x,b.y,b.w,b.h,-b.w*k/2,-b.h*k*.75,b.w*k,b.h*k)}
+  const X=Math.round(cx*2)/2,Y=Math.round(cy*2)/2,k=b.im.width>=32?.5:1;
+  c.save();c.translate(X,Y);
+  if(b.long){const kk=Math.min(k,13/b.h),L=b.h*kk,T=b.w*kk;c.fillStyle='rgba(20,10,4,.35)';c.fillRect(-L/2+1,T/2-.5,L-1,1);
+    c.rotate(Math.PI/2);c.drawImage(b.im,b.x,b.y,b.w,b.h,-T/2,-L/2,T,L)}
+  else{const L=9,q=L/Math.max(b.w,b.h);c.fillStyle='rgba(20,10,4,.35)';c.fillRect(-b.w*q/2+.5,0,b.w*q-1,1);c.scale(1,.65);c.drawImage(b.im,b.x,b.y,b.w,b.h,-b.w*q/2,-b.h*q*.9,b.w*q,b.h*q)}
   c.restore()}
 /* mine tiles */
 const ORP={copper:['#ffd2a8','#e58a45','#a8541f'],iron:['#ffffff','#cfd6dc','#7d8790'],silver:['#ffffff','#eef3f8','#a9b6c2'],gold:['#fff4c2','#ffd34d','#b8862b'],crystal:['#ffffff','#6fe3ff','#2a8fbf']};
