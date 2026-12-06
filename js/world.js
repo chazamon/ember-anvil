@@ -117,7 +117,7 @@ const PROPS=[{k:'windowbox',x:25,b:123},{k:'board',x:96,b:127},{k:'cat',x:82,b:1
   {k:'pots',x:186,b:131},{k:'lamp',x:211,b:135},{k:'barrow',x:256,b:136},{k:'crates',x:304,b:135},{k:'barrel',x:390,b:133},
   {k:'trough',x:440,b:137},{k:'lamp',x:478,b:135}];
 const MINESIGN={k:'sign',x:588,b:124};PROPS.push(MINESIGN);
-const QUEUE=[['knight',345,140],['mage',355,150],['rogue',362,161]];
+const QUEUE=[['guard2',345,140],['mage',355,150],['rogue',362,161]];   /* not the knight: that's Bram, and he's at your door */
 const CLOUDS=[[20,10,1],[130,6,0],[250,14,1],[380,8,0],[500,12,1]];
 const SE={x:62,y:138,tx:null,ty:null,dir:0,then:null,moving:false};
 let CAMX=0,CAMLOOK=null;   /* CAMLOOK: a street x the camera looks at instead of Ember */
@@ -214,7 +214,7 @@ function startIntro(){
 }
 
 /* townsfolk who wander along Anvil Row now and then: some pass through, some pop into the Iron Crown or come out of it */
-const FOLK={list:[],next:0,kinds:[...FOLKS,...FOLKS,'knight','rogue','mage','hunter']};
+const FOLK={list:[],next:0,kinds:[...FOLKS,...FOLKS,'rogue','mage','hunter']};
 const CROWN_DOOR={x:350,y:132};
 function streetFolk(t,items,c){
   if(!FOLK.next)FOLK.next=t+1500;
