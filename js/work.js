@@ -42,11 +42,12 @@ function pickOre(){
   if(!have.length)return say([{who:S.name,t:OK.some(m=>S.inv[m]>0)?"Not enough for a bar. It takes two ore.":"Empty. The mines can fix that in the morning."}]);
   workCard(`<div class="ptitle">Ore pile</div><p class="wsub">Pick a metal. ${ORE_PER_BAR} ore makes 1 bar.</p>`+
     have.map(m=>`<button class="wrow" data-m="${m}"><img src="assets/work/ore_${m}.png" alt="">${S.inv[m]} ${m}<span>${Math.floor(S.inv[m]/ORE_PER_BAR)} bar${Math.floor(S.inv[m]/ORE_PER_BAR)>1?'s':''}</span></button>`).join('')+
-    `<button class="wq" id="wquick">Quick smelt: load it all straight in</button><button class="wx" id="wcancel">Leave it</button>`,
+    /* quick smelt only once you've done it by hand at least once */
+    (S.story.smelted1||S.day>2?'<button class="wq" id="wquick">Quick smelt: load it all straight in</button>':'')+`<button class="wx" id="wcancel">Leave it</button>`,
     el=>{
       el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m,n=Math.floor(S.inv[m]/ORE_PER_BAR)*ORE_PER_BAR;
         S.inv[m]-=n;WE.carry={[m]:n};save();closeWorkCard()});
-      $('wquick').onclick=()=>{closeWorkCard();quickSmelt()};
+      if($('wquick'))$('wquick').onclick=()=>{closeWorkCard();quickSmelt()};
       $('wcancel').onclick=closeWorkCard;
     });
 }
@@ -54,7 +55,7 @@ function loadFurnace(ore){const m=Object.keys(ore)[0],n=ore[m],bars=Math.floor(n
   S.furnace={m,bars,t0:Date.now(),dur:SMELT_MS+bars*400};spend(10);save()}
 function useFurnace(){
   if(!S.lit){S.lit=true;spend(15);save();say([{who:S.name,t:'Kindling, coal, a bit of encouragement... There. The old girl still breathes.'}],()=>{if(S.day===1)checkClean()});return}
-  if(S.furnace&&furnDone()){const f=S.furnace;S.bars[f.m]+=f.bars;S.furnace=null;save();
+  if(S.furnace&&furnDone()){const f=S.furnace;S.bars[f.m]+=f.bars;S.furnace=null;S.story.smelted1=1;save();
     toast(`Took ${f.bars} ${f.m} bar${f.bars>1?'s':''} from the furnace`);
     if(WE.carry){loadFurnace(WE.carry);WE.carry=null;toast('Loaded the next batch in')}return}
   if(S.furnace){const s=Math.ceil((S.furnace.t0+S.furnace.dur-Date.now())/1000);
