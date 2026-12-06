@@ -159,7 +159,10 @@ function gpath(g,goals,from){
     for(const [dc,dr] of DIRS){const nc=c+dc,nr=r+dr;if(nc<0||nr<0||nc>=FC||nr>=FR||g[nr][nc]||seen.has(K(nc,nr)))continue;seen.add(K(nc,nr));q.push([nc,nr,[...p,[nc,nr]]])}}
   return null;
 }
-const reachable=lay=>{const g=solidGrid(lay);return[0,1,2,3].every(i=>gpath(g,frontCells(lay,i)))};
+/* everyone must still be able to walk from the front door to every table, the counter and the back door */
+const BACKDOOR_CELLS=[[21,0],[20,0],[21,1],[20,1]];
+const reachable=lay=>{const g=solidGrid(lay);return[0,1,2,3].every(i=>gpath(g,frontCells(lay,i)))&&!!gpath(g,COUNTER_CELLS)&&!!gpath(g,BACKDOOR_CELLS)};
+const blockedWhat=lay=>{const g=solidGrid(lay);return ![0,1,2,3].every(i=>gpath(g,frontCells(lay,i)))?'a table':!gpath(g,COUNTER_CELLS)?'the counter':'the back door'};
 let edit=false,sel=null;
 function bbox(id){const p=S.layout[id],x=FX+p.c*CS,y=FY+p.r*CS,f=FURN[id];
   if(f.img){const i=OBI[id];return[x,y+f.h*CS-i.height,Math.max(f.w*CS,i.width),i.height]}
@@ -174,7 +177,7 @@ $('shopc').addEventListener('scenetap',e=>{
   const f=FURN[sel],lay=JSON.parse(JSON.stringify(S.layout));
   lay[sel]={c:Math.round((X-FX)/CS-f.w/2),r:Math.round((Y-FY)/CS-f.h/2)};
   if(!fits(lay,sel))return toast('Doesn’t fit there');
-  if(!reachable(lay))return toast('That would block a table off');
+  if(!reachable(lay))return toast(`That would block off ${blockedWhat(lay)}`);
   S.layout=lay;sel=null;save();toast('Placed');rCounter();
 });
 const shad=(c,x,y,w)=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x+2,y,w,3)};
@@ -265,7 +268,7 @@ function custArrive(k,t){
 function tryMove(id,c,r,quiet){
   const lay=JSON.parse(JSON.stringify(S.layout));lay[id]={c,r};
   if(!fits(lay,id)){if(!quiet)toast('Doesn’t fit there');return false}
-  if(!reachable(lay)){if(!quiet)toast('That would block a table off');return false}
+  if(!reachable(lay)){if(!quiet)toast(`That would block off ${blockedWhat(lay)}`);return false}
   S.layout=lay;save();return true}
 function nudge(dc,dr){if(!sel)return;const p=S.layout[sel];if(tryMove(sel,p.c+dc,p.r+dr)){sTick&&sTick();haptic&&haptic(8)}}
 const EDRAG={on:false};
@@ -278,5 +281,5 @@ function editMove(X,Y){if(!EDRAG.on)return;const c=Math.round((X-EDRAG.ox-FX)/CS
   const lay=JSON.parse(JSON.stringify(S.layout));lay[EDRAG.id]={c,r};EDRAG.ok=fits(lay,EDRAG.id)&&reachable(lay);
   S.layout[EDRAG.id]={c,r}}
 function editUp(){if(!EDRAG.on)return false;const moved=EDRAG.moved;EDRAG.on=false;
-  if(moved){if(EDRAG.ok){save();sTick&&sTick();toast('Placed')}else{S.layout[EDRAG.id]={c:EDRAG.c0,r:EDRAG.r0};toast('Doesn’t fit there')}rCounter()}
+  if(moved){if(EDRAG.ok){save();sTick&&sTick();toast('Placed')}else{const why=fits(S.layout,EDRAG.id)?`That would block off ${blockedWhat(S.layout)}`:'Doesn’t fit there';S.layout[EDRAG.id]={c:EDRAG.c0,r:EDRAG.r0};toast(why)}rCounter()}
   return moved}
