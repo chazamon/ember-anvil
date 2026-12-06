@@ -9,8 +9,8 @@ function rCounter(){
   const c=$('counter');
   const bar=(lead,sub,btns,extra='')=>`<div class="brow"><div class="bt"><p class="lead">${lead}</p>${sub?`<p class="sub">${sub}</p>`:''}</div>${btns}</div>${extra}`;
   if(edit){
-    c.innerHTML=bar(sel?`Moving: ${FURN[sel].n}`:'Move furniture',sel?'Drag it, tap the arrows, or tap an empty spot.':'Drag any piece, or tap one to pick it.','<button class="big" id="done">Done</button>','<div class="bbtns"><button id="dflt">Reset layout</button></div>');
-    $('done').onclick=()=>{edit=false;sel=null;rCounter()};$('dflt').onclick=()=>{S.layout=JSON.parse(JSON.stringify(DEF_LAYOUT));sel=null;save();toast('Layout reset')};return;
+    c.innerHTML=bar(sel?`Moving: ${FURN[sel].n}`:'Move furniture',sel?'Drag it, tap the arrows, or tap an empty spot.':'Drag any piece, or tap one to pick it.','<button class="big" id="done">Done</button>',`<div class="bbtns">${sel&&ROT[sel]?'<button id="rot">Turn 90°</button>':''}<button id="dflt">Reset layout</button></div>`);
+    $('done').onclick=()=>{edit=false;sel=null;rCounter()};if($('rot'))$('rot').onclick=rotSel;$('dflt').onclick=()=>{S.layout=JSON.parse(JSON.stringify(DEF_LAYOUT));sel=null;save();toast('Layout reset')};return;
   }
   if(SC==='work'){
     const f=S.furnace,fs=f?(furnDone()?`${f.bars} ${f.m} bar${f.bars>1?'s':''} ready in the furnace!`:`Smelting ${f.m}...`):S.lit?'Furnace lit and ready.':'The furnace is cold.';
@@ -79,7 +79,7 @@ const react=k=>{REACT={k,t:performance.now()};if(k==='cross')sfx('discard')};
 function setCust(){
   const k=sess.cust=makeCust();k.pos={x:cx(DOOR.c),y:cy(DOOR.r)+12};k.path=[[DOOR.c,DOOR.r]];
   /* which tables they look at: maybe one other stocked table first, then the one with their item */
-  const tabs=[0,1,2,3].filter(t=>S.shelves.slice(t*3,t*3+3).some(Boolean));
+  const tabs=stations().filter(t=>S.shelves.slice(t*3,t*3+3).some(Boolean));
   const own=k.none?null:Math.floor(k.slot/3),others=tabs.filter(t=>t!==own);
   k.stages=[];if(others.length&&(k.none||Math.random()<.7))k.stages.push({t:others[ri(others.length)]});
   if(own!==null)k.stages.push({t:own,take:true});
@@ -97,7 +97,7 @@ function ask(p){
   rCounter();
 }
 function sale(p){
-  react('tick');sfx('devotion');sCoins();const k=sess.cust;S.gold+=p;sess.earned+=p;sess.sold=(sess.sold||0)+1;S.shelves[k.slot]=null;
+  react('tick');sfx('chime');sCoins();const k=sess.cust;S.gold+=p;sess.earned+=p;sess.sold=(sess.sold||0)+1;S.shelves[k.slot]=null;
   if(k.reg)S.regs[k.type]={away:true,item:k.item};
   sess.phase='result';
   sess.msg=(k.reg?`${REGS[k.type]} pays ${p}g and heads off on a quest with it. Find out how it went tomorrow.`:`Sold for ${p}g.`)+(p<k.willing*.8?' They look thrilled. You could have charged more.':'');
@@ -135,24 +135,30 @@ const FURN={t0:{w:5,h:3,n:'Table'},t1:{w:5,h:3,n:'Table'},t2:{w:5,h:3,n:'Table'}
 const DEF_LAYOUT={t0:{c:3,r:3},t1:{c:10,r:3},t2:{c:3,r:8},t3:{c:10,r:8},rug:{c:2,r:5},plant:{c:1,r:12},books:{c:13,r:0},rack:{c:1,r:0},barrel:{c:20,r:12},goods:{c:16,r:10},crates:{c:16,r:12},armor:{c:7,r:12}};
 if(!S.layout||!S.lay2){S.layout=JSON.parse(JSON.stringify(DEF_LAYOUT));S.lay2=1}
 for(const k in DEF_LAYOUT)if(!S.layout[k])S.layout[k]={...DEF_LAYOUT[k]};
+/* tables and the weapon rack can be turned 90 degrees: their footprint swaps */
+const ROT={t0:1,t1:1,t2:1,t3:1,rack:1};
+const dimOf=(id,lay)=>{const f=FURN[id],p=(lay||S.layout)[id];return p&&p.rot&&ROT[id]?{w:f.h,h:f.w}:{w:f.w,h:f.h}};
+/* places stock can go: the four tables, plus the weapon rack (index 4) for blades */
+const stations=()=>[0,1,2,3].concat(S.decor.rack?[4]:[]);
+const stId=i=>i===4?'rack':'t'+i;
 const active=()=>Object.keys(FURN).filter(id=>!FURN[id].need||S.decor[FURN[id].need]);
 const cx=c=>FX+c*CS+4,cy=r=>FY+r*CS+6;
 function solidGrid(lay,skip){
   const g=Array.from({length:FR},()=>Array(FC).fill(0));
   for(let r=3;r<=9;r++)for(let c=15;c<FC;c++)g[r][c]=2;
   if(S.decor.fire)for(let c=7;c<=12;c++)g[0][c]=2;
-  for(const id of active()){if(id===skip||FURN[id].flat)continue;const p=lay[id],f=FURN[id];for(let r=p.r;r<p.r+f.h;r++)for(let c=p.c;c<p.c+f.w;c++)if(g[r]&&c<FC)g[r][c]=1}
+  for(const id of active()){if(id===skip||FURN[id].flat)continue;const p=lay[id],f=dimOf(id,lay);for(let r=p.r;r<p.r+f.h;r++)for(let c=p.c;c<p.c+f.w;c++)if(g[r]&&c<FC)g[r][c]=1}
   return g;
 }
 function fits(lay,id){
-  const p=lay[id],f=FURN[id];if(p.c<0||p.r<0||p.c+f.w>FC||p.r+f.h>FR)return false;if(f.flat)return true;
+  const p=lay[id],f=dimOf(id,lay),F0=FURN[id];if(p.c<0||p.r<0||p.c+f.w>FC||p.r+f.h>FR)return false;if(F0.flat)return true;
   const g=solidGrid(lay,id);
   for(let r=p.r;r<p.r+f.h;r++)for(let c=p.c;c<p.c+f.w;c++){if(g[r][c])return false;if(r>=12&&c>=11&&c<=13)return false}
   return true;
 }
 const COUNTER_CELLS=[[19,10],[18,10],[20,10],[21,10],[17,10],[19,11],[18,11],[20,11]];
 const cellAtP=p=>[Math.max(0,Math.min(FC-1,Math.round((p.x-FX-4)/CS))),Math.max(0,Math.min(FR-1,Math.round((p.y-FY-6)/CS)))];
-function frontCells(lay,i){const p=lay['t'+i];return[[p.c+2,p.r+3],[p.c+1,p.r+3],[p.c+3,p.r+3],[p.c-1,p.r+1],[p.c+5,p.r+1],[p.c+2,p.r-1]]}
+function frontCells(lay,i){const id=stId(i),p=lay[id],{w,h}=dimOf(id,lay),mx=p.c+(w>>1),my=p.r+(h>>1);return[[mx,p.r+h],[mx-1,p.r+h],[mx+1,p.r+h],[p.c-1,my],[p.c+w,my],[mx,p.r-1]]}
 function gpath(g,goals,from){
   const [c0,r0]=from||[DOOR.c,DOOR.r],K=(c,r)=>c+','+r,gs=new Set(goals.map(([c,r])=>K(c,r))),seen=new Set([K(c0,r0)]),q=[[c0,r0,[]]];
   while(q.length){const [c,r,p]=q.shift();if(gs.has(K(c,r)))return p;
@@ -161,8 +167,8 @@ function gpath(g,goals,from){
 }
 /* everyone must still be able to walk from the front door to every table, the counter and the back door */
 const BACKDOOR_CELLS=[[21,0],[20,0],[21,1],[20,1]];
-const reachable=lay=>{const g=solidGrid(lay);return[0,1,2,3].every(i=>gpath(g,frontCells(lay,i)))&&!!gpath(g,COUNTER_CELLS)&&!!gpath(g,BACKDOOR_CELLS)};
-const blockedWhat=lay=>{const g=solidGrid(lay);return ![0,1,2,3].every(i=>gpath(g,frontCells(lay,i)))?'a table':!gpath(g,COUNTER_CELLS)?'the counter':'the back door'};
+const reachable=lay=>{const g=solidGrid(lay);return stations().every(i=>gpath(g,frontCells(lay,i)))&&!!gpath(g,COUNTER_CELLS)&&!!gpath(g,BACKDOOR_CELLS)};
+const blockedWhat=lay=>{const g=solidGrid(lay);const bad=stations().find(i=>!gpath(g,frontCells(lay,i)));return bad!==undefined?(bad===4?'the weapon rack':'a table'):!gpath(g,COUNTER_CELLS)?'the counter':'the back door'};
 let edit=false,sel=null;
 function bbox(id){const p=S.layout[id],x=FX+p.c*CS,y=FY+p.r*CS,f=FURN[id];
   if(f.img){const i=OBI[id];return[x,y+f.h*CS-i.height,Math.max(f.w*CS,i.width),i.height]}
@@ -174,30 +180,33 @@ $('shopc').addEventListener('scenetap',e=>{
   const hit=ids.find(id=>{const [x,y,w,h]=bbox(id);return X>=x&&X<x+w&&Y>=y&&Y<y+h});
   if(!sel||(hit&&hit!==sel&&!FURN[hit].flat)){if(hit){sel=hit;rCounter()}return}
   if(hit===sel)return;
-  const f=FURN[sel],lay=JSON.parse(JSON.stringify(S.layout));
-  lay[sel]={c:Math.round((X-FX)/CS-f.w/2),r:Math.round((Y-FY)/CS-f.h/2)};
+  const f=dimOf(sel),lay=JSON.parse(JSON.stringify(S.layout));
+  lay[sel]={...lay[sel],c:Math.round((X-FX)/CS-f.w/2),r:Math.round((Y-FY)/CS-f.h/2)};
   if(!fits(lay,sel))return toast('Doesn’t fit there');
   if(!reachable(lay))return toast(`That would block off ${blockedWhat(lay)}`);
   S.layout=lay;sel=null;save();toast('Placed');rCounter();
 });
 const shad=(c,x,y,w)=>{c.fillStyle='rgba(0,0,0,.28)';c.fillRect(x+2,y,w,3)};
 /* furniture art by repair level: 0 worn, 1 repaired, 2 upgraded */
-const FURI=Object.fromEntries('plant0 plant1 table0 table1 table2 booksweb books0 books1 books2 rack0 rack1 rack2 counter'.split(' ').map(k=>{const i=new Image();i.src=`assets/furn/${k}.png`;return[k,i]}));
+const FURI=Object.fromEntries('plant0 plant1 table0 table1 table2 table0_side table1_side table2_side booksweb books0 books1 books2 rack0_empty rack1_empty rack2_empty rack0_side rack1_side rack2_side counter'.split(' ').map(k=>{const i=new Image();i.src=`assets/furn/${k}.png`;return[k,i]}));
 const fimg=k=>{const i=FURI[k];return i.complete&&i.naturalWidth?i:null};
-const fkey=id=>id[0]==='t'?'table'+(S.fx[id]||0):id==='plant'?'plant'+(S.fx.plant?1:0):id==='books'?(webList().length&&!S.fx.books?'booksweb':'books'+(S.fx.books||0)):'rack'+(S.fx.rack||0);
+const fkey=id=>id[0]==='t'?'table'+(S.fx[id]||0)+(S.layout[id]&&S.layout[id].rot?'_side':''):id==='plant'?'plant'+(S.fx.plant?1:0):id==='books'?(webList().length&&!S.fx.books?'booksweb':'books'+(S.fx.books||0)):'rack'+(S.fx.rack||0)+(S.layout.rack&&S.layout.rack.rot?'_side':'_empty');
 /* drawn rectangle for each piece, in room coords */
 const FSC={t:.667,plant:.5,books:.5,rack:.6};
 const FDR={};for(const id of ['t0','t1','t2','t3','plant','books','rack'])FDR[id]=(x,y)=>{const i=FURI[fkey(id)],s=FSC[id[0]==='t'?'t':id],w=(i.naturalWidth||60)*s,h=(i.naturalHeight||40)*s;
-  return id[0]==='t'?[x,y+24-h,w,h]:id==='plant'?[x+8-w/2,y+16-h,w,h]:[x,y+16-h,w,h]};
+  if(id==='plant')return[x+8-w/2,y+16-h,w,h];const d=dimOf(id),W=d.w*CS,H=d.h*CS;return[x+(W-w)/2,y+H-h,w,h]};
 const fdraw=(c,id,x,y)=>{const i=fimg(fkey(id));if(!i)return;const [a,b,w,h]=FDR[id](x,y),d=S.dirt&&S.dirt[id]||0;
   if(d)c.filter=`brightness(${1-d*.14}) saturate(${1-d*.1})`;c.drawImage(i,Math.round(a),Math.round(b),w,h);c.filter='none';
   /* hammer marker on clean-but-broken pieces once there's something to fix them with */
   if(!d&&id!=='plant'&&!S.fx[id]&&S.day>=2&&S.bars.copper>=1&&!sess&&IT.hammer){const bob=Math.round(Math.sin(performance.now()/250));c.drawImage(IT.hammer,Math.round(a+w/2-5),Math.round(b-12+bob),10,10)}};
 const DRAW={
-  t:(c,x,y,i)=>{shad(c,x,y+22,40);fdraw(c,'t'+i,x,y);for(const j of [0,2,1]){const it=S.shelves[i*3+j];if(it)tableIcon(c,it.r,x+[11,20.5,30][j],y+(j===1?6:2.5))}},
+  t:(c,x,y,i)=>{const rot=S.layout['t'+i].rot;if(rot)shad(c,x,y+38,24);else shad(c,x,y+22,40);fdraw(c,'t'+i,x,y);
+    if(rot){for(const j of [0,1,2]){const it=S.shelves[i*3+j];if(it)tableIcon(c,it.r,x+12,y+[9,16,23][j])}}
+    else for(const j of [0,2,1]){const it=S.shelves[i*3+j];if(it)tableIcon(c,it.r,x+[11,20.5,30][j],y+(j===1?6:2.5))}},
   plant:(c,x,y)=>{shad(c,x,y+14,16);fdraw(c,'plant',x,y)},
   books:(c,x,y)=>{shad(c,x,y+14,24);fdraw(c,'books',x,y)},
-  rack:(c,x,y)=>{shad(c,x,y+14,32);fdraw(c,'rack',x,y)}
+  rack:(c,x,y)=>{const rot=S.layout.rack.rot;if(rot)shad(c,x,y+38,16);else shad(c,x,y+14,32);fdraw(c,'rack',x,y);
+    const [a,b,w,h]=FDR.rack(x,y);for(const j of [0,1,2]){const it=S.shelves[12+j];if(it)rackIcon(c,it.r,a,b,w,h,j,rot)}}
 };
 function drawShop(t){
   if(SC==='street'){drawStreet(t);return}
@@ -225,7 +234,7 @@ function drawShop(t){
   if(D.rug)c.drawImage(A.rug,FX+L.rug.c*CS,FY+L.rug.r*CS,112,56);
   if(edit){c.fillStyle='rgba(255,255,255,.08)';for(let r=0;r<=FR;r++)c.fillRect(FX,FY+r*CS,FC*CS,.5);for(let k=0;k<=FC;k++)c.fillRect(FX+k*CS,FY,.5,FR*CS)}
   const L2=[];
-  for(const id of active()){if(FURN[id].flat)continue;const p=L[id],x=FX+p.c*CS,y=FY+p.r*CS;const F=FURN[id];L2.push({y:y+F.h*CS,d:()=>{if(F.img){const i=OBI[id];shad(c,x,y+F.h*CS-3,F.w*CS-2);c.drawImage(i,Math.round(x+(F.w*CS-i.width)/2),y+F.h*CS-i.height)}else if(id[0]==='t')DRAW.t(c,x,y,+id[1]);else DRAW[id](c,x,y)}})}
+  for(const id of active()){if(FURN[id].flat)continue;const p=L[id],x=FX+p.c*CS,y=FY+p.r*CS;const F=FURN[id];L2.push({y:y+dimOf(id).h*CS,d:()=>{if(F.img){const i=OBI[id];shad(c,x,y+F.h*CS-3,F.w*CS-2);c.drawImage(i,Math.round(x+(F.w*CS-i.width)/2),y+F.h*CS-i.height)}else if(id[0]==='t')DRAW.t(c,x,y,+id[1]);else DRAW[id](c,x,y)}})}
   L2.push({y:130,d:()=>{shad(c,128,125,70);const ci=fimg('counter');if(ci)c.drawImage(ci,128,105,70,21);else c.drawImage(A.counter,128,100,70,26);const av=WKI.anvil;if(imgOk(av))c.drawImage(av,136,105-av.naturalHeight*.35,av.naturalWidth*.35,av.naturalHeight*.35)}});
   emberShop(c,t,L2);
   if(BRAM.on){const mv=stepBram();L2.push({y:BRAM.y+.5,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(BRAM.x-6,BRAM.y+2,12,2);drawChar(c,'knight',mv?BRAM.dir:BRAM.dir,mv?Math.floor(t/110)%6:0,BRAM.x,BRAM.y)}})}
@@ -244,7 +253,7 @@ function drawShop(t){
   L2.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   /* reaction pop-up after a sale or a walk-out */
   if(REACT&&LASTPOS){const age=(performance.now()-REACT.t)/1000;if(age>1.6)REACT=null;else{const im=UII[REACT.k];if(imgOk(im))c.drawImage(im,Math.round(LASTPOS.x-7),Math.round(LASTPOS.y-44-age*10),14,14)}}
-  if(edit&&sel){const p=L[sel],f=FURN[sel],a=.5+.5*Math.sin(t/150);c.strokeStyle=EDRAG.on&&EDRAG.moved?(EDRAG.ok?'#6fdc5a':'#ff5a4a'):`rgba(255,207,63,${.5+a*.5})`;c.lineWidth=1;c.strokeRect(FX+p.c*CS+.5,FY+p.r*CS+.5,f.w*CS-1,f.h*CS-1)}
+  if(edit&&sel){const p=L[sel],f=dimOf(sel),a=.5+.5*Math.sin(t/150);c.strokeStyle=EDRAG.on&&EDRAG.moved?(EDRAG.ok?'#6fdc5a':'#ff5a4a'):`rgba(255,207,63,${.5+a*.5})`;c.lineWidth=1;c.strokeRect(FX+p.c*CS+.5,FY+p.r*CS+.5,f.w*CS-1,f.h*CS-1)}
 }
 
 /* a customer reached the end of their walk: look at a table, carry to the counter, or leave */
@@ -266,7 +275,7 @@ function custArrive(k,t){
 
 /* ---- furniture editing: nudge one square, or press and drag ---- */
 function tryMove(id,c,r,quiet){
-  const lay=JSON.parse(JSON.stringify(S.layout));lay[id]={c,r};
+  const lay=JSON.parse(JSON.stringify(S.layout));lay[id]={...lay[id],c,r};
   if(!fits(lay,id)){if(!quiet)toast('Doesn’t fit there');return false}
   if(!reachable(lay)){if(!quiet)toast(`That would block off ${blockedWhat(lay)}`);return false}
   S.layout=lay;save();return true}
@@ -278,8 +287,16 @@ function editDown(X,Y){const id=pieceAt(X,Y);if(!id)return false;const p=S.layou
   Object.assign(EDRAG,{on:true,id,c0:p.c,r0:p.r,ox:X-(FX+p.c*CS),oy:Y-(FY+p.r*CS),moved:false,ok:true});return true}
 function editMove(X,Y){if(!EDRAG.on)return;const c=Math.round((X-EDRAG.ox-FX)/CS),r=Math.round((Y-EDRAG.oy-FY)/CS),p=S.layout[EDRAG.id];
   if(c===p.c&&r===p.r)return;EDRAG.moved=true;sel=EDRAG.id;
-  const lay=JSON.parse(JSON.stringify(S.layout));lay[EDRAG.id]={c,r};EDRAG.ok=fits(lay,EDRAG.id)&&reachable(lay);
-  S.layout[EDRAG.id]={c,r}}
+  const lay=JSON.parse(JSON.stringify(S.layout));lay[EDRAG.id]={...p,c,r};EDRAG.ok=fits(lay,EDRAG.id)&&reachable(lay);
+  S.layout[EDRAG.id]={...p,c,r}}
 function editUp(){if(!EDRAG.on)return false;const moved=EDRAG.moved;EDRAG.on=false;
-  if(moved){if(EDRAG.ok){save();sTick&&sTick();toast('Placed')}else{const why=fits(S.layout,EDRAG.id)?`That would block off ${blockedWhat(S.layout)}`:'Doesn’t fit there';S.layout[EDRAG.id]={c:EDRAG.c0,r:EDRAG.r0};toast(why)}rCounter()}
+  if(moved){if(EDRAG.ok){save();sTick&&sTick();toast('Placed')}else{const why=fits(S.layout,EDRAG.id)?`That would block off ${blockedWhat(S.layout)}`:'Doesn’t fit there';S.layout[EDRAG.id]={...S.layout[EDRAG.id],c:EDRAG.c0,r:EDRAG.r0};toast(why)}rCounter()}
   return moved}
+
+/* turn the picked piece 90 degrees around its middle, nudging it a little if it won't fit as is */
+function rotSel(){const id=sel;if(!id||!ROT[id])return;const p=S.layout[id],{w,h}=dimOf(id);
+  const nc=p.c+Math.round((w-h)/2),nr=p.r+Math.round((h-w)/2);
+  for(const [dc,dr] of [[0,0],[0,-1],[0,1],[-1,0],[1,0],[0,-2],[0,2],[-2,0],[2,0],[-1,-1],[1,1],[1,-1],[-1,1]]){
+    const lay=JSON.parse(JSON.stringify(S.layout));lay[id]={c:nc+dc,r:nr+dr,rot:p.rot?0:1};
+    if(fits(lay,id)&&reachable(lay)){S.layout=lay;save();sTick();haptic(8);rCounter();return}}
+  toast('No room to turn it here. Move it somewhere roomier first.')}

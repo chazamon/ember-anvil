@@ -173,5 +173,5 @@ function autoTips(){
     if(ed&&CAM.target){const px=(x-r.left)*d,py=(y-r.top)*d;
       if(px>=ed.x&&px<=ed.x+ed.w&&py>=ed.y&&py<=ed.y+ed.h){x=r.left+(CAM.target.x+0-CAM.x)/CAM.vw*r.width;y=r.top+(CAM.target.y+6)/180*r.height}}
     CAM.pan=0;V.dispatchEvent(Object.assign(new Event('scenetap'),{clientX:x,clientY:y}))});
-  V.addEventListener('pointercancel',()=>{st=null;CAM.dragging=false;if(EDRAG.on){EDRAG.on=false;S.layout[EDRAG.id]={c:EDRAG.c0,r:EDRAG.r0}}});
+  V.addEventListener('pointercancel',()=>{st=null;CAM.dragging=false;if(EDRAG.on){EDRAG.on=false;S.layout[EDRAG.id]={...S.layout[EDRAG.id],c:EDRAG.c0,r:EDRAG.r0}}});
 })();

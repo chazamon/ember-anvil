@@ -1,10 +1,12 @@
 /* state */
 let S;
-const fresh=()=>({day:1,gold:40,rep:0,inv:{copper:0,iron:0,silver:0,gold:0,crystal:0},items:[],shelves:Array(12).fill(null),dirt:{t0:3,t1:3,t2:3,t3:3,books:3,rack:3},decor:{plant:true,rack:true,books:true},fx:{t0:0,t1:0,t2:0,t3:0,books:0,rack:0,plant:0},pick:1,maxSta:30,mined:false,weapon:null,regs:{knight:{},rogue:{},mage:{},hunter:{}},news:[],last:null,phase:'morning',clock:16*60,name:'Ember',intro:false,paper:null,bars:{copper:0,iron:0,silver:0,gold:0,crystal:0},furnace:null,seen:{copper:true},journal:false,licence:false,mess:null,webs:true,lit:false,story:{}});
+const fresh=()=>({day:1,gold:40,rep:0,inv:{copper:0,iron:0,silver:0,gold:0,crystal:0},items:[],shelves:Array(15).fill(null),dirt:{t0:3,t1:3,t2:3,t3:3,books:3,rack:3},decor:{plant:true,rack:true,books:true},fx:{t0:0,t1:0,t2:0,t3:0,books:0,rack:0,plant:0},pick:1,maxSta:30,mined:false,weapon:null,regs:{knight:{},rogue:{},mage:{},hunter:{}},news:[],last:null,phase:'morning',clock:16*60,name:'Ember',intro:false,paper:null,bars:{copper:0,iron:0,silver:0,gold:0,crystal:0},furnace:null,seen:{copper:true},journal:false,licence:false,mess:null,webs:true,lit:false,story:{}});
 /* bump SAVE_V to give everyone one fresh start after a big change */
 const SAVE_V=4;
 try{const j=localStorage.getItem(KEY),o=j&&JSON.parse(j);S=o&&o.v>=SAVE_V?Object.assign(fresh(),o):fresh()}catch(e){S=fresh()}
 S.v=SAVE_V;
+/* slots 12-14 are the weapon rack */
+while(S.shelves.length<15)S.shelves.push(null);
 /* older saves skip the day-1 story */
 if(S.day>1&&!S.story.migrated){S.story={migrated:1,bram1:1,bram2:1,bramCust:1};S.journal=true;S.licence=true;S.lit=true;S.webs=false;S.mess=[];for(const k in S.inv)if(S.inv[k]>0||(S.bars&&S.bars[k]>0))S.seen[k]=true}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -26,7 +28,7 @@ function show(t){
   if(trip&&t!=='mine'){toast('Climb out of the mine first');return}
   if(fg&&t!=='forge'){toast('Finish the forging first');return}
   if(t==='shop'&&SC==='street'&&S.phase==='evening'){SC='shop'}
-  if(POPS.includes(t)||POPS.includes(tab))sfx('draw');
+  if((POPS.includes(t)||POPS.includes(tab))&&performance.now()-(typeof DOCKTAP!=='undefined'?DOCKTAP:0)>150)sfx('draw');
   tab=t;
   $('p-shop').hidden=t==='mine';$('p-mine').hidden=t!=='mine';
   for(const p of POPS)$('p-'+p).hidden=t!==p;

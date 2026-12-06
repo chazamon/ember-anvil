@@ -12,12 +12,12 @@ function musicBtn(){const b=$('mus');if(b)b.textContent=MUSIC?'Music on':'Music 
 addEventListener('pointerdown',()=>{if(!bgmStarted)musicOn();loadSfx()},{once:false,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){BGM.pause()}else if(MUSIC&&bgmStarted){BGM.play().catch(()=>{})}});
 
-const SFX_FILES={draw:'draw.mp3',play:'play.mp3',phase:'phase.wav',devotion:'devotion.mp3',discard:'discard.wav',hover:'hover.mp3'};
+const SFX_FILES={draw:'draw.mp3',play:'play.mp3',phase:'phase.wav',devotion:'devotion.mp3',discard:'discard.wav',hover:'hover.mp3',tap:'tap.mp3',chime:'chime.mp3'};
 const SFXB={};let sfxLoading=false;
 function loadSfx(){if(sfxLoading)return;const a=audio();if(!a)return;sfxLoading=true;
   for(const [k,f] of Object.entries(SFX_FILES))fetch('assets/sfx/'+f).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SFXB[k]=buf}).catch(()=>{})}
-const SFXVOL={draw:.55,play:.45,phase:.5,devotion:.6,discard:.5,hover:.35};
-let lastSfx={};
+const SFXVOL={draw:.55,play:.45,phase:.5,devotion:.6,discard:.5,hover:.35,tap:.4,chime:.5};
+let lastSfx={},DOCKTAP=0;
 function sfx(k){const a=audio();if(!a||!SFXB[k])return;const now=performance.now();if(now-(lastSfx[k]||0)<60)return;lastSfx[k]=now;
   try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SFXB[k];g.gain.value=SFXVOL[k]||.5;s.connect(g).connect(a.destination);s.start()}catch(e){}}
 /* made in code: short and retro, to match the pixel art */
@@ -32,14 +32,14 @@ const sCoins=()=>{tone(1560,'square',.08,.045);setTimeout(()=>tone(2080,'square'
 
 /* button taps: tabs tick, close flaps, everything else gives the confirm sound */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.closest('.dock'))return;if(b.closest('.wtabs'))return sfx('hover');if(b.matches('[data-close]'))return sfx('draw');sfx('play')},true);
+  if(b.closest('.dock')){DOCKTAP=performance.now();return sfx('tap')}if(b.closest('.wtabs'))return sfx('hover');if(b.matches('[data-close]'))return sfx('draw');sfx('play')},true);
 
 /* ---- small made-in-code sounds for the text boxes ---- */
 function note(f,t0,dur,type,vol){const a=audio();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
 /* "you got something good": two bright notes and a shimmer */
-function sDing(){note(1319,0,.35,'triangle',.16);note(1976,.09,.5,'triangle',.13);note(2637,.09,.4,'sine',.05)}
+function sDing(){if(SFXB.chime)sfx('chime');else{note(1319,0,.35,'triangle',.16);note(1976,.09,.5,'triangle',.13);note(2637,.09,.4,'sine',.05)}}
 /* a soft tick for tapping to the next line */
 function sTick(){note(1700,0,.03,'square',.025)}
 /* knuckles on a wooden door */

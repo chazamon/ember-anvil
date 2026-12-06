@@ -72,6 +72,12 @@ function tableIcon(c,r,cx,cy){const b=itBox(r);if(!b)return;
     c.rotate(Math.PI/2);c.drawImage(b.im,b.x,b.y,b.w,b.h,-T/2,-L/2,T,L)}
   else{const L=9,q=L/Math.max(b.w,b.h);c.fillStyle='rgba(20,10,4,.35)';c.fillRect(-b.w*q/2+.5,0,b.w*q-1,1);c.scale(1,.65);c.drawImage(b.im,b.x,b.y,b.w,b.h,-b.w*q/2,-b.h*q*.9,b.w*q,b.h*q)}
   c.restore()}
+/* a blade standing in the weapon rack: three slots across the front, or in a row going back when it's turned */
+function rackIcon(c,r,a,b,w,h,j,rot){const B=itBox(r);if(!B)return;const q=Math.min(.6,(h*.66)/B.h),L=B.h*q,T=B.w*q;
+  if(rot){const bot=Math.round(b+h*[.58,.72,.86][j]),T2=Math.max(3,T*.7),x=Math.round(a+w/2-T2/2);
+    c.fillStyle='rgba(20,10,4,.35)';c.fillRect(x,bot,T2,1);c.drawImage(B.im,B.x,B.y,B.w,B.h,x,bot-L,T2,L)}
+  else{const bot=Math.round(b+h*.86),x=Math.round(a+w*[.32,.5,.68][j]-T/2);
+    c.fillStyle='rgba(20,10,4,.35)';c.fillRect(x,bot,T,1);c.drawImage(B.im,B.x,B.y,B.w,B.h,x,bot-L,T,L)}}
 /* mine tiles */
 const ORP={copper:['#ffd2a8','#e58a45','#a8541f'],iron:['#ffffff','#cfd6dc','#7d8790'],silver:['#ffffff','#eef3f8','#a9b6c2'],gold:['#fff4c2','#ffd34d','#b8862b'],crystal:['#ffffff','#6fe3ff','#2a8fbf']};
 function rockT(ore,s){const P=ORP[ore],cl=[0,1,2,3,4,5].map(i=>[7+hs(i,1,s)*18,8+hs(i,2,s)*16,2.2+hs(i,3,s)*1.8]);
