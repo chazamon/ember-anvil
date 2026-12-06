@@ -4,6 +4,7 @@
    On top go the guide marks: a gold arrow over the one next thing to do, sparkles over anything else you
    can tap right now, and one-line tips that each show once. */
 const OFF=document.createElement('canvas');OFF.width=480;OFF.height=360;
+let GLOCK=null;
 const CAM={x:0,k:2,vw:240,W:480,H:360,sc:'',pan:0,edge:null};
 
 function camFocus(){
@@ -46,10 +47,13 @@ function guideMarks(){
     const plantNeeds=!S.fx.plant&&!S.story.watered;
     if(plantNeeds)M.spark.push(topOf(bbox('plant')));
     if(S.day===1){
-      const jobs=[...S.mess.map(id=>topOf(messBox(messOf(id)))),...webList().map(id=>{const W=webOf(id);return R2F(W.x+W.w/2,W.y+W.h)}),
-        ...DIRTY.filter(k=>S.dirt[k]>0).map(k=>topOf(bbox(k)))];
+      const jobs=[...S.mess.map(id=>({k:'m'+id,...topOf(messBox(messOf(id)))})),...webList().map(id=>{const W=webOf(id);return{k:'w'+id,...R2F(W.x+W.w/2,W.y+W.h)}}),
+        ...DIRTY.filter(k=>S.dirt[k]>0).map(k=>({k:'d'+k,...topOf(bbox(k))}))];
       M.spark.push(...jobs);
-      if(jobs.length){const ex=E.x+ROX,ey=E.y;M.arrow=jobs.reduce((a,b)=>Math.hypot(b.x-ex,b.y-ey)<Math.hypot(a.x-ex,a.y-ey)?b:a)}
+      /* stick with one job until it's done, so the arrow doesn't hop about as Ember walks past things */
+      if(jobs.length){let a=jobs.find(j=>j.k===GLOCK);
+        if(!a){const ex=E.x+ROX,ey=E.y;a=jobs.reduce((p,q)=>Math.hypot(q.x-ex,q.y-ey)<Math.hypot(p.x-ex,p.y-ey)?q:p);GLOCK=a.k}
+        M.arrow=a}
       else if(S.story.carryOre)M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
       return M;
     }
