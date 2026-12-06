@@ -2,7 +2,11 @@
 function rForge(){
   $('ores').innerHTML=OK.map(k=>`<span class="chip"><img class="oi" src="assets/work/bar_${k}.png" alt="" onerror="this.src='${ORU[k]}'">${S.bars[k]} ${k}</span>`).join('')+`<p class="sub" style="width:100%">Unsmelted ore: ${OK.filter(k=>S.inv[k]).map(k=>S.inv[k]+' '+k).join(', ')||'none'}</p>`;
   const lockTxt=r=>{const m=Object.keys(r.need).find(k=>k!=='copper'&&!(S.seen&&S.seen[k]));return r.need.iron&&!S.licence?'Needs a mining licence':m?`Bring home some ${m} to read this page`:'Not yet'};
-  $('recipes').innerHTML=RECIPES.filter(known).map(r=>`<div class="it">${ic(r.id)}<div class="t"><b>${r.n}</b><span>${needTxt(r.need)} · worth ${r.v}g+ · ${r.tag==="knight"?"warrior":r.tag}s like it</span></div><div class="fbtns"><button data-f="${r.id}" ${has(r.need)&&!fg?'':'disabled'}>Forge</button><button class="qk" data-q="${r.id}" ${has(r.need)&&!fg?'':'disabled'}>Quick</button></div></div>`).join('')+
+  /* the very first piece is guided: the shortsword, nothing else until it's made */
+  const first=!S.story.forged1&&!S.items.length&&!S.shelves.some(Boolean)&&!S.story.bramBuy;
+  const list=RECIPES.filter(known).sort((a,b)=>first?(b.id==='shortsword')-(a.id==='shortsword'):0);
+  const ok=r=>has(r.need)&&!fg&&(!first||r.id==='shortsword');
+  $('recipes').innerHTML=(first?`<p class="ftip"><b>Your first piece: a copper shortsword.</b> Every adventurer wants one. <i>Forge</i> plays the hammer game for a better one, <i>Quick</i> skips it.</p>`:'')+list.map(r=>`<div class="it${first&&r.id==='shortsword'?' pick':''}${first&&r.id!=='shortsword'?' later':''}">${first&&r.id==='shortsword'?'<span class="ribbon">Start here</span>':''}${ic(r.id)}<div class="t"><b>${r.n}</b><span>${first&&r.id!=='shortsword'?'After your first shortsword · ':''}${needTxt(r.need)} · worth ${r.v}g+ · ${r.tag==="knight"?"warrior":r.tag}s like it</span></div><div class="fbtns"><button data-f="${r.id}" ${ok(r)?'':'disabled'}>Forge</button><button class="qk" data-q="${r.id}" ${ok(r)?'':'disabled'}>Quick</button></div></div>`).join('')+
     (S.journal?RECIPES.filter(r=>!known(r)).map(r=>`<div class="it locked">${ic(r.id)}<div class="t"><b>???</b><span>Uncle's journal · ${lockTxt(r)}</span></div></div>`).join(''):`<p class="sub">Ember knows a few simple pieces by heart.</p>`);
   paintIcons($('recipes'));
   $('recipes').querySelectorAll('button[data-f]').forEach(b=>b.onclick=()=>startForge(b.dataset.f));
@@ -55,13 +59,13 @@ function strike(){sClang();
   $('fhint').textContent=(s===1?'Perfect strike!':s>=.6?'Good hit.':s>0?'Glancing blow.':'Missed the heat.')+` (${fg.hits.length}/3)`;
   if(fg.hits.length<3)return;
   const avg=fg.hits.reduce((a,b)=>a+b,0)/3;fg.q=avg>=.85?2:avg>=.5?1:0;fg.done=true;
-  const r=R[fg.id],it={r:fg.id,q:fg.q};S.items.push(it);save();
+  const r=R[fg.id],it={r:fg.id,q:fg.q};S.items.push(it);S.story.forged1=1;save();
   let more=0;const inv={...S.bars};while(more<20&&Object.entries(r.need).every(([k,v])=>inv[k]>=v)){for(const k in r.need)inv[k]-=r.need[k];more++}
   $('strike').hidden=true;$('fdone').hidden=false;$('fall').checked=false;
   $('fbatch').hidden=!more;$('fallt').textContent=`Also craft ${more} more at ${Q[fg.q].n} quality now`;fg.more=more;
   $('fhint').textContent=`Made a ${iname(it).toLowerCase()} (${val(it)}g).`;
 }
-function quickCraft(id){const r=R[id];if(!has(r.need)||fg)return;for(const k in r.need)S.bars[k]-=r.need[k];S.items.push({r:id,q:0});spend(10);save();toast(`Quick crafted a common ${r.n.toLowerCase()}`);rForge();bramBuy()}
+function quickCraft(id){const r=R[id];if(!has(r.need)||fg)return;S.story.forged1=1;for(const k in r.need)S.bars[k]-=r.need[k];S.items.push({r:id,q:0});spend(10);save();toast(`Quick crafted a common ${r.n.toLowerCase()}`);rForge();bramBuy()}
 $('toWork').onclick=()=>show('shop');
 $('strike').onclick=strike;$('fcv').onclick=strike;
 $('fok').onclick=()=>{

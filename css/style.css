@@ -230,3 +230,8 @@ body.talking #dlg{position:fixed;left:8px;right:8px;top:auto;bottom:calc(8px + e
   border:0;background:url(../assets/ui/btn_wood.png) center/100% 100% no-repeat;image-rendering:pixelated}
 .cog img{width:24px;height:24px;image-rendering:pixelated}
 body.talking .cog{display:flex;align-items:center;justify-content:center}
+/* first forge guidance */
+.ftip{margin:2px 0 10px;padding:8px 10px;background:#fff3cf;border:2px solid #d9a441;font-size:14px;line-height:1.35;color:#3a2210}
+#recipes .it.pick{position:relative;border-color:#e0a82e!important;box-shadow:0 0 0 3px #ffd56a;animation:pulse 1.1s steps(2) infinite}
+#recipes .it.later{opacity:.55}
+#recipes .ribbon{position:absolute;top:-10px;left:10px;padding:1px 8px;background:#e0a82e;color:#3a2210;font:700 12px "Pixelify Sans",monospace;border:2px solid #3a2210}
