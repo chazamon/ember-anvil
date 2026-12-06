@@ -184,7 +184,7 @@ body{overflow:hidden;background:#120b08}
 .brow button:not(.big){flex:none;min-height:40px;padding:0 4px;font-size:14px}
 .bbtns{display:flex;gap:6px;margin-top:6px}.bbtns>*{flex:1}
 .counter .big.pulse,.dock button.pulse{animation:pulse 1s steps(2) infinite}
-@keyframes pulse{50%{filter:brightness(1.35)}}
+@keyframes pulse{50%{filter:brightness(1.12)}}
 .counter .por{margin:0 0 4px;gap:8px;align-items:center}
 .counter .por img{height:56px;max-width:48px}
 .counter .mood{font-size:15px;margin:2px 0;min-height:0}

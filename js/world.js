@@ -143,7 +143,10 @@ function goMines(){
 function streetTap(X,Y){
   X+=CAMX;
   if(X>=82&&X<=110&&Y>=100&&Y<=130)return streetWalk(96,140,()=>{SE.dir=3;readPaper()});
-  if(X>=576)return streetWalk(624,146,()=>goMines());
+  /* only the signpost or the mine mouth itself take you in; anywhere else down there is just a walk */
+  const onSign=X>=MINESIGN.x-12&&X<=MINESIGN.x+12&&Y>=MINESIGN.b-30&&Y<=MINESIGN.b+6;
+  const onMouth=X>=606&&X<=652&&Y>=58&&Y<=128;
+  if(onSign||onMouth)return streetWalk(624,146,()=>goMines());
   if(X>=294&&X<=398&&Y<130)return streetWalk(334,142,()=>{SE.dir=3;say([{who:S.name,t:RIVAL_LINES[S.day%RIVAL_LINES.length]}])});
   if(X>=50&&X<=76&&Y>=84&&Y<=132)return streetWalk(SPOTS.door.x,136,()=>goInside());
   streetWalk(X,Y);
