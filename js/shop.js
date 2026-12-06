@@ -190,7 +190,7 @@ const fdraw=(c,id,x,y)=>{const i=fimg(fkey(id));if(!i)return;const [a,b,w,h]=FDR
   /* hammer marker on clean-but-broken pieces once there's something to fix them with */
   if(!d&&id!=='plant'&&!S.fx[id]&&S.day>=2&&S.bars.copper>=1&&!sess&&IT.hammer){const bob=Math.round(Math.sin(performance.now()/250));c.drawImage(IT.hammer,Math.round(a+w/2-5),Math.round(b-12+bob),10,10)}};
 const DRAW={
-  t:(c,x,y,i)=>{shad(c,x,y+22,40);fdraw(c,'t'+i,x,y);for(let j=0;j<3;j++){const it=S.shelves[i*3+j];if(it){c.fillStyle='rgba(0,0,0,.25)';c.fillRect(x+3+j*12,y+9,14,2);icon(c,it.r,x+2+j*12,y-5)}}},
+  t:(c,x,y,i)=>{shad(c,x,y+22,40);fdraw(c,'t'+i,x,y);for(let j=0;j<3;j++){const it=S.shelves[i*3+j];if(it)tableIcon(c,it.r,x+9+j*11,y+4)}},
   plant:(c,x,y)=>{shad(c,x,y+14,16);fdraw(c,'plant',x,y)},
   books:(c,x,y)=>{shad(c,x,y+14,24);fdraw(c,'books',x,y)},
   rack:(c,x,y)=>{shad(c,x,y+14,32);fdraw(c,'rack',x,y)}

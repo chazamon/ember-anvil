@@ -61,7 +61,7 @@ function guideMarks(){
   if(SC==='street'){
     const unread=S.phase==='morning'&&!(S.paper&&S.paper.day===S.day&&S.paper.read);
     const mines={x:MINESIGN.x-CAMX,y:MINESIGN.b-28};
-    const board={x:96-CAMX,y:98},door={x:SPOTS.door.x-CAMX,y:88};
+    const board={x:96-CAMX,y:98},door={x:SPOTS.door.x-CAMX,y:106};
     if(unread)M.spark.push(board);
     if(S.phase==='morning'&&!S.mined&&S.day>1){M.arrow=mines;if(unread)M.spark.push(board)}
     else if(unread)M.arrow=board;

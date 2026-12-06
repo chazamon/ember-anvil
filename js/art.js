@@ -57,6 +57,21 @@ const ART={
 const IT=Object.fromEntries(Object.entries(ART).map(([k,f])=>[k,paint(32,32,f)]));
 const ITU=Object.fromEntries(Object.entries(IT).map(([k,c])=>[k,c.toDataURL()]));
 const icon=(c,r,x,y)=>c.drawImage(IT[r],x,y,16,16);
+/* stock lying on a tabletop: long pieces turned to lie along the table (pointing east), round ones laid flat,
+   all squashed to match the table's top-down angle and kept small */
+const ITB={};
+function itBox(r){if(ITB[r])return ITB[r];const s=IT[r];if(!s||!s.width)return null;
+  let im=s;if(s instanceof HTMLImageElement){if(!s.complete||!s.naturalWidth)return null;im=document.createElement('canvas');im.width=im.height=32;im.getContext('2d').drawImage(s,0,0,32,32)}
+  const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data,W=im.width;let x0=W,y0=W,x1=-1,y1=-1;
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;return ITB[r]={im,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,long:(y1-y0+1)>(x1-x0+1)*1.4}}
+function tableIcon(c,r,cx,cy){const b=itBox(r);if(!b)return;
+  const X=Math.round(cx*2)/2,Y=Math.round(cy*2)/2;
+  c.fillStyle='#5a3e26';c.fillRect(X-4.5,Y-1.5,9,4);c.fillStyle='#b8a07a';c.fillRect(X-4,Y-1.5,8,3.5);c.fillStyle='#9c845f';c.fillRect(X-4,Y+1.5,8,.5);
+  c.save();c.translate(Math.round(cx),Math.round(cy));
+  if(b.long){const k=b.im.width>=32?.25:.5,L=b.h*k,T=b.w*k;c.rotate(Math.PI/2);c.drawImage(b.im,b.x,b.y,b.w,b.h,-T/2,-L/2,T,L)}
+  else{const L=6.5,k=L/Math.max(b.w,b.h);c.scale(1,.62);c.drawImage(b.im,b.x,b.y,b.w,b.h,-b.w*k/2,-b.h*k*.75,b.w*k,b.h*k)}
+  c.restore()}
 /* mine tiles */
 const ORP={copper:['#ffd2a8','#e58a45','#a8541f'],iron:['#ffffff','#cfd6dc','#7d8790'],silver:['#ffffff','#eef3f8','#a9b6c2'],gold:['#fff4c2','#ffd34d','#b8862b'],crystal:['#ffffff','#6fe3ff','#2a8fbf']};
 function rockT(ore,s){const P=ORP[ore],cl=[0,1,2,3,4,5].map(i=>[7+hs(i,1,s)*18,8+hs(i,2,s)*16,2.2+hs(i,3,s)*1.8]);
