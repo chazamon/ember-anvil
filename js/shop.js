@@ -31,7 +31,8 @@ function rCounter(){
       $('skip').onclick=()=>{setPhase('afternoon');goWork()};
     }else{
       c.innerHTML=bar('Afternoon',(st?`${st} piece${st>1?'s':''} on the tables. Open up when you're ready.`:S.items.length?(freeSlot()>=0?'Put your new stock out: tap Stock.':'Fix a table so you can put stock out.'):'Tables are empty. Forge something out back.')+ps,
-        `<button class="big${st?' pulse':''}" id="open" ${st?'':'disabled'}>Open shop</button>`,'<div class="bbtns"><button id="mv">Move furniture</button></div>');
+        (!st&&!S.items.length&&!canForge()&&!hasOre()&&!furnDone())?'<button class="big" id="callit">Call it a day</button>':`<button class="big${st?' pulse':''}" id="open" ${st?'':'disabled'}>Open shop</button>`,'<div class="bbtns"><button id="mv">Move furniture</button></div>');
+      if($('callit'))$('callit').onclick=()=>{setPhase('night');sess={left:0,earned:0,sold:0,missed:[],done:true};rCounter()};
     }
     if($('open'))$('open').onclick=openShop;$('mv').onclick=()=>{edit=true;sel=null;rCounter()};return;
   }

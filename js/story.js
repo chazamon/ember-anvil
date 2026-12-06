@@ -101,7 +101,7 @@ function bramBuy(){
         {who:S.name,t:'Try and bring it back in one piece!'},
         {who:'Bram',t:'No promises!'},
         {who:'',t:`Bram bought the ${nm} for ${price}g. Your first sale!`}],
-        ()=>{S.items.splice(pick,1);S.gold+=price;S.rep=(S.rep||0)+1;save();hud();render();bramLeave(()=>{})});
+        ()=>{S.items.splice(pick,1);S.gold+=price;S.rep=(S.rep||0)+1;save();hud();render();bramLeave(()=>say([{who:S.name,t:'My first sale!'},{who:S.name,t:"Right. These tables won't fill themselves."}],()=>{render();tip('more','Forge a few more pieces, put them out with Stock, then open up.')}))});
     });
   },700);
 }
