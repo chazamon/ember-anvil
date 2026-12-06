@@ -15,3 +15,6 @@ $('note').onclick=()=>{audio();sfx('draw');const el=$('sheet');
 if(!S.phase)S.phase='morning';if(!S.name)S.name='Ember';
 render();requestAnimationFrame(loop);
 if(!S.intro)startIntro();
+
+/* the options cog, shown while someone is talking (the dock is covered by the text box then) */
+$('cog').onclick=e=>{e.stopPropagation();audio();show('bag');const t=document.querySelector('#p-bag [data-wt="opts"]');if(t)t.click()};
