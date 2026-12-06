@@ -9,13 +9,17 @@ const ORE_PER_BAR=2;
 const WK={
   rack:{x:25,b:31,s:.5},furnace:{x:60,b:66,s:.75},bellows:{x:90,b:64,s:.5},bench:{x:164,b:64,s:.5},
   anvil:{x:104,b:116,s:.5},quench:{x:132,b:118,s:.5},orepile:{x:34,b:152,s:.5}};
-const WSPOT={furnace:{x:60,y:76,dir:3},anvil:{x:104,y:128,dir:3},orepile:{x:54,y:150,dir:1},door:{x:108,y:168,dir:0}};
+const WSPOT={furnace:{x:60,y:76,dir:3},anvil:{x:104,y:128,dir:3},orepile:{x:54,y:150,dir:1},door:{x:132,y:66,dir:3}};
+/* the ladder up to the hatch, against the back wall */
+const LADDER={x:132,b:64};
+const LDI=new Image();LDI.src='assets/work/ladder.png';
+const CELI={floor:new Image(),wall:new Image()};CELI.floor.src='assets/work/cel_floor.png';CELI.wall.src='assets/work/cel_wall.png';
 const WE={x:108,y:160,tx:null,ty:null,dir:3,moving:false,then:null,carry:null};
 if(!S.bars)S.bars={copper:0,iron:0,silver:0,gold:0,crystal:0};
 if(S.furnace===undefined)S.furnace=null;
 
-function goWork(){sCreak();SC='work';WE.x=108;WE.y=168;WE.dir=3;WE.tx=null;if(S.story.carryOre)WE.carry={copper:16};wWalk(108,150);show('shop')}
-function leaveWork(){sCreak();SC='shop';E.x=cx(21);E.y=cy(0);E.dir=0;E.path=[];walkTo(HOME.c,HOME.r);render()}
+function goWork(){SC='work';WE.x=LADDER.x;WE.y=LADDER.b+2;WE.dir=0;WE.tx=null;if(S.story.carryOre)WE.carry={copper:16};wWalk(LADDER.x,LADDER.b+14);show('shop')}
+function leaveWork(){sCreak();SC='shop';HOPEN=performance.now();E.x=cx(HATCH.c);E.y=cy(HATCH.r);E.dir=0;E.path=[];walkTo(HOME.c,HOME.r);render()}
 function wWalk(x,y,then){WE.tx=Math.max(14,Math.min(RW-14,x));WE.ty=Math.max(72,Math.min(170,y));WE.then=then||null}
 const furnDone=()=>S.furnace&&Date.now()>=S.furnace.t0+S.furnace.dur;
 function wBox(k){const P=WK[k],i=WKI[k];const w=(i.naturalWidth||40)*P.s,h=(i.naturalHeight||40)*P.s;return[P.x-w/2,P.b-h,w,h]}
@@ -27,7 +31,7 @@ function workTap(X,Y){
   if(inBox(X,Y,wBox('anvil')))return wWalk(WSPOT.anvil.x,WSPOT.anvil.y,()=>{WE.dir=3;
     if(WE.carry)return say([{who:S.name,t:"Hammering raw ore? Uncle would've clipped my ear. Furnace first."}]);show('forge')});
   if(inBox(X,Y,wBox('quench'),1))return say([{who:S.name,t:'The quench barrel. Hot metal in, big hiss. Never gets old.'}]);
-  if(X>=84&&X<=132&&Y>=150)return wWalk(WSPOT.door.x,WSPOT.door.y+4,()=>{
+  if(X>=LADDER.x-10&&X<=LADDER.x+10&&Y<=LADDER.b+8)return wWalk(WSPOT.door.x,WSPOT.door.y,()=>{WE.dir=3;
     if(WE.carry&&!S.story.carryOre){for(const k in WE.carry)S.inv[k]+=WE.carry[k];save()}WE.carry=null;leaveWork()});
   wWalk(X,Y);
 }
@@ -80,7 +84,7 @@ function mineSummary(haul,msg){
   goWork();
   workCard(`<div class="ptitle">Today's haul</div>${msg?`<p class="wsub">${msg}</p>`:''}`+
     (got.length?got.map(m=>`<div class="wrow still"><img src="assets/work/ore_${m}.png" alt="">${haul[m]} ${m}</div>`).join(''):'<p class="wsub">Nothing this time.</p>')+
-    `<button class="wq" id="wgo">${got.length?'Into the workshop':'Back to the workshop'}</button>`,
+    `<button class="wq" id="wgo">${got.length?'Down to the forge':'Back to the forge'}</button>`,
     ()=>{$('wgo').onclick=()=>{closeWorkCard();if(S.story.ironLine){S.story.ironLine=0;save();say([{who:S.name,t:"Iron! There's a whole section of Uncle's journal for this."},{who:'',t:'Iron recipes are open in the journal. Smelt it, then forge.'}])}}});
 }
 
@@ -104,13 +108,16 @@ function wImg(c,k,P){const i=WKI[k];if(!imgOk(i))return;const w=i.naturalWidth*P
 function drawWork(t){
   const c=OFF.getContext('2d');c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
   c.fillStyle='#120b08';c.fillRect(0,0,240,180);c.setTransform(2,0,0,2,ROX*2,0);
-  c.drawImage(A.floor,0,0,RW*2,264,0,48,RW,132);
-  c.drawImage(A.wall,0,0,(A.wall.naturalWidth||A.wall.width)*RW/240,A.wall.naturalHeight||A.wall.height,0,0,RW,48);
+  /* the cellar: stone flags underfoot, brick walls, one real pixel per tile pixel */
+  if(imgOk(CELI.floor)&&imgOk(CELI.wall)){
+    for(let y=48;y<180;y+=16)for(let x=0;x<RW;x+=16)c.drawImage(CELI.floor,x,y,16,16);
+    for(let y=0;y<48;y+=16)for(let x=0;x<RW;x+=16)c.drawImage(CELI.wall,x,y,16,16);
+    c.fillStyle='#14110e';c.fillRect(0,47,RW,1.5);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,48.5,RW,2);
+  }else{c.drawImage(A.floor,0,0,RW*2,264,0,48,RW,132);c.drawImage(A.wall,0,0,(A.wall.naturalWidth||A.wall.width)*RW/240,A.wall.naturalHeight||A.wall.height,0,0,RW,48)}
   /* soot on the wall above the furnace */
   c.fillStyle='rgba(20,12,8,.35)';c.fillRect(44,0,32,40);c.fillStyle='rgba(20,12,8,.2)';c.fillRect(40,0,40,46);
-  c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,172,88,8);c.fillRect(128,172,RW-128,8);
-  c.fillStyle='#4a2f1d';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,82,1.5);c.fillRect(128,170.5,RW-134,1.5);
-  c.drawImage(A.mat,92,160,32,12);
+  c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,172,RW,8);
+  c.fillStyle='#3a3530';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,RW-12,1.5);
   /* move Ember */
   if(WE.tx!=null){const dx=WE.tx-WE.x,dy=WE.ty-WE.y,d=Math.hypot(dx,dy);WE.moving=d>1;
     if(d>1.3){WE.dir=dirOf(dx,dy);WE.x+=dx/d*1.3;WE.y+=dy/d*1.3}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
@@ -120,6 +127,7 @@ function drawWork(t){
     c.globalAlpha=a;c.fillRect(F0.x-20,F0.b,40,4);c.fillRect(F0.x-16,F0.b+4,32,4);c.fillRect(F0.x-10,F0.b+8,20,3);
     c.globalAlpha=a;c.fillRect(F0.x-12,F0.b,24,3);c.fillRect(F0.x-8,F0.b+3,16,3);c.globalAlpha=1}
   const items=Object.keys(WK).map(k=>({b:WK[k].b,d:()=>k==='furnace'?drawFurnace(c,t):wImg(c,k,WK[k])}));
+  items.push({b:LADDER.b-30,d:()=>{if(imgOk(LDI))c.drawImage(LDI,LADDER.x-6,LADDER.b-62,12,62)}});
   items.push({b:WE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(WE.x-6,WE.y+2,12,2);
     drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/110)%6:0,WE.x,WE.y);
     if(WE.carry){const m=Object.keys(WE.carry)[0],i=WKI['ore_'+m];if(imgOk(i))c.drawImage(i,Math.round(WE.x-8),Math.round(WE.y-40+(WE.moving?Math.floor(t/110)%2:0)),16,16)}}});
@@ -134,5 +142,5 @@ function drawWork(t){
       if(imgOk(hb))c.drawImage(hb,F.x-8,F.b-58+a,16,16);else{c.fillStyle='#ff7a2a';c.fillRect(F.x-6,F.b-52+a,12,5)}}
   }
   /* the shop door marker at the bottom */
-  c.fillStyle='rgba(255,226,160,.5)';c.font='bold 5px "Pixelify Sans",monospace';c.textAlign='center';c.fillText('SHOP',108,178);c.textAlign='start';
+
 }

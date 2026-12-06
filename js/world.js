@@ -52,6 +52,7 @@ $('dlg').addEventListener('click',()=>{audio();dlgTap()});
 function eGrid(){
   const g=solidGrid(S.layout).map(r=>r.slice());
   for(let r=0;r<FR;r++)for(let c=15;c<FC;c++){if(g[r][c]===2)g[r][c]=(r>=3&&r<=5)?0:1}
+  for(const [c,r] of [[21,3],[22,3],[21,4],[22,4]])g[r][c]=1;   /* don't walk over the hatch */
   return g;
 }
 const cellOf=(x,y)=>({c:Math.max(0,Math.min(FC-1,Math.round((x-FX-4)/CS))),r:Math.max(0,Math.min(FR-1,Math.round((y-FY-6)/CS)))});
@@ -88,8 +89,11 @@ function cobwebs(c){
   for(const id of webList()){const W=webOf(id);if(!W)continue;const im=W.strand?h:w;if(!imgOk(im))continue;
     c.globalAlpha=W.a||1;if(W.flip){c.save();c.translate(W.x+W.w,W.y);c.scale(-1,1);c.drawImage(im,0,0,W.w,W.h);c.restore()}else c.drawImage(im,W.x,W.y,W.w,W.h);c.globalAlpha=1}
 }
-const BACKDOOR={x:170,y:14,w:26,h:34};
-function drawBackDoor(c){const i=STI.backdoor;if(imgOk(i))c.drawImage(i,BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h)}
+/* the cellar hatch in the floor behind the counter: the way down to the forge */
+const HATCH={x:176,y:75,w:16,h:14,c:21,r:5};let HOPEN=0;
+const HTI=Object.fromEntries(['hatch','hatch_open'].map(k=>{const i=new Image();i.src=`assets/shop/${k}.png`;return[k,i]}));
+function drawHatch(c){const i=performance.now()-HOPEN<450?HTI.hatch_open:HTI.hatch;if(imgOk(i))c.drawImage(i,HATCH.x,HATCH.y,HATCH.w,HATCH.h)}
+function goDown(){walkTo(HATCH.c,HATCH.r,()=>{E.dir=3;HOPEN=performance.now();sCreak();setTimeout(goWork,380)})}
 
 /* ---- taps on the shop canvas ---- */
 function scenePoint(e){const R0=$('shopc').getBoundingClientRect();return{X:CAM.x+(e.clientX-R0.left)/R0.width*CAM.vw,Y:(e.clientY-R0.top)/R0.height*180}}
@@ -103,7 +107,7 @@ $('shopc').addEventListener('scenetap',e=>{
   if(furnTap(X,Y))return;
   if(sess&&!sess.done)return;
   if(X>=84&&X<=132&&Y>=150){walkTo(DOOR.c,DOOR.r,()=>goStreet());return}
-  if(X>=BACKDOOR.x-2&&X<=BACKDOOR.x+BACKDOOR.w+2&&Y>=BACKDOOR.y-2&&Y<=56){walkTo(21,0,()=>{E.dir=3;goWork()});return}
+  if(X>=HATCH.x-4&&X<=HATCH.x+HATCH.w+4&&Y>=HATCH.y-6&&Y<=HATCH.y+HATCH.h+4){goDown();return}
   if(X>=126&&X<=200&&Y>=84&&Y<=128){walkTo(HOME.c,HOME.r,()=>{E.dir=0});return}
   const t=cellOf(X,Y);walkTo(t.c,t.r);
 });
@@ -117,7 +121,7 @@ const BLD=[{k:'gild',x:4,b:128},{k:'house',x:128,b:128},{k:'house1',x:214,b:128}
 /* props: centre x, base y */
 const PROPS=[{k:'windowbox',x:25,b:123},{k:'board',x:96,b:127},{k:'cat',x:82,b:134},{k:'bush',x:122,b:127},
   {k:'pots',x:186,b:131},{k:'lamp',x:211,b:135},{k:'barrow',x:256,b:136},{k:'crates',x:304,b:135},{k:'barrel',x:390,b:133},
-  {k:'trough',x:440,b:137},{k:'lamp',x:478,b:135}];
+  {k:'trough',x:501,b:137},{k:'lamp',x:478,b:135}];
 const MINESIGN={k:'sign',x:588,b:124};PROPS.push(MINESIGN);
 const QUEUE=[['guard2',345,140],['mage',355,150],['rogue',362,161]];   /* not the knight: that's Bram, and he's at your door */
 const CLOUDS=[[20,10,1],[130,6,0],[250,14,1],[380,8,0],[500,12,1]];
@@ -160,7 +164,7 @@ function drawStreet(t){
   const c=OFF.getContext('2d');c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
   const ev=S.phase==='evening'||S.phase==='night';
   /* move Ember */
-  if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>1.3){SE.dir=dirOf(dx,dy);SE.x+=dx/d*1.3;SE.y+=dy/d*1.3}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
+  if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>.65){SE.dir=dirOf(dx,dy);SE.x+=dx/d*.65;SE.y+=dy/d*.65}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
   const want=camFor(CAMLOOK??SE.x);CAMX+=Math.sign(want-CAMX)*Math.min(Math.abs(want-CAMX),CAMLOOK!=null?3:2);
   const cx0=Math.round(CAMX);
   /* sky: flat bands and slow pixel clouds */
@@ -183,12 +187,12 @@ function drawStreet(t){
   const items=PROPS.map(P=>({b:P.b,d:()=>{const i=STI[P.k];if(imgOk(i))drawImg(c,P.k,P.x-i.naturalWidth*PSC/2,P.b-i.naturalHeight*PSC,PSC)}}));
   QUEUE.forEach(([k,x,y],i)=>{const look=Math.floor(t/2600+i*1.7)%5,d=look===1?1:look===3?2:3;items.push({b:y,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-6,y+2,12,2);drawChar(c,k,d,0,x,y)}})});
   streetFolk(t,items,c);
-  items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/110)%6:0,SE.x,SE.y)}});
+  items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/200)%6:0,SE.x,SE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
   if(imgOk(STI.gild)){pixText(c,'GILDED',64,76.5,'#3a2210','#f2cf6a',.1);pixText(c,'ANVIL',64.4,81,'#3a2210','#f2cf6a',.1)}
   /* sign text + unread-notice marker */
-  pixText(c,'MINES',MINESIGN.x-1.5,MINESIGN.b-22,'#2a1a0e','#c9955c');
+  pixText(c,'MINES',MINESIGN.x-0.75,MINESIGN.b-20,'#2a1a0e','#c9955c');
   c.setTransform(2,0,0,2,0,0);
   if(ev){c.fillStyle='rgba(40,20,60,.28)';c.fillRect(0,0,240,180)}
 }

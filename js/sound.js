@@ -12,11 +12,11 @@ function musicBtn(){const b=$('mus');if(b)b.textContent=MUSIC?'Music on':'Music 
 addEventListener('pointerdown',()=>{if(!bgmStarted)musicOn();loadSfx()},{once:false,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){BGM.pause()}else if(MUSIC&&bgmStarted){BGM.play().catch(()=>{})}});
 
-const SFX_FILES={draw:'draw.mp3',play:'play.mp3',phase:'phase.wav',devotion:'devotion.mp3',discard:'discard.wav',hover:'hover.mp3',tap:'tap.mp3',chime:'chime.mp3'};
+const SFX_FILES={draw:'draw.mp3',play:'play.mp3',phase:'phase.wav',devotion:'devotion.mp3',discard:'discard.wav',hover:'hover.mp3',tap:'tap.mp3',chime:'chime.mp3',pick:'pick.mp3',crack:'crack.mp3'};
 const SFXB={};let sfxLoading=false;
 function loadSfx(){if(sfxLoading)return;const a=audio();if(!a)return;sfxLoading=true;
   for(const [k,f] of Object.entries(SFX_FILES))fetch('assets/sfx/'+f).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{SFXB[k]=buf}).catch(()=>{})}
-const SFXVOL={draw:.55,play:.45,phase:.5,devotion:.6,discard:.5,hover:.35,tap:.4,chime:.5};
+const SFXVOL={draw:.55,play:.45,phase:.5,devotion:.6,discard:.5,hover:.35,tap:.4,chime:.5,pick:.55,crack:.5};
 let lastSfx={},DOCKTAP=0;
 function sfx(k){const a=audio();if(!a||!SFXB[k])return;const now=performance.now();if(now-(lastSfx[k]||0)<60)return;lastSfx[k]=now;
   try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SFXB[k];g.gain.value=SFXVOL[k]||.5;s.connect(g).connect(a.destination);s.start()}catch(e){}}

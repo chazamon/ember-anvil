@@ -14,7 +14,7 @@ function rCounter(){
   }
   if(SC==='work'){
     const f=S.furnace,fs=f?(furnDone()?`${f.bars} ${f.m} bar${f.bars>1?'s':''} ready in the furnace!`:`Smelting ${f.m}...`):S.lit?'Furnace lit and ready.':'The furnace is cold.';
-    c.innerHTML=bar('Workshop',fs,'<button id="wshop">To the shop</button>');
+    c.innerHTML=bar('Cellar forge',fs,'<button id="wshop">Up to the shop</button>');
     $('wshop').onclick=()=>leaveWork();return;
   }
   if(SC==='street'){
@@ -165,10 +165,10 @@ function gpath(g,goals,from){
     for(const [dc,dr] of DIRS){const nc=c+dc,nr=r+dr;if(nc<0||nr<0||nc>=FC||nr>=FR||g[nr][nc]||seen.has(K(nc,nr)))continue;seen.add(K(nc,nr));q.push([nc,nr,[...p,[nc,nr]]])}}
   return null;
 }
-/* everyone must still be able to walk from the front door to every table, the counter and the back door */
+/* everyone must still be able to walk from the front door to every table and the counter */
 const BACKDOOR_CELLS=[[21,0],[20,0],[21,1],[20,1]];
-const reachable=lay=>{const g=solidGrid(lay);return stations().every(i=>gpath(g,frontCells(lay,i)))&&!!gpath(g,COUNTER_CELLS)&&!!gpath(g,BACKDOOR_CELLS)};
-const blockedWhat=lay=>{const g=solidGrid(lay);const bad=stations().find(i=>!gpath(g,frontCells(lay,i)));return bad!==undefined?(bad===4?'the weapon rack':'a table'):!gpath(g,COUNTER_CELLS)?'the counter':'the back door'};
+const reachable=lay=>{const g=solidGrid(lay);return stations().every(i=>gpath(g,frontCells(lay,i)))&&!!gpath(g,COUNTER_CELLS)};
+const blockedWhat=lay=>{const g=solidGrid(lay);const bad=stations().find(i=>!gpath(g,frontCells(lay,i)));return bad!==undefined?(bad===4?'the weapon rack':'a table'):'the counter'};
 let edit=false,sel=null;
 function bbox(id){const p=S.layout[id],x=FX+p.c*CS,y=FY+p.r*CS,f=FURN[id];
   if(f.img){const i=OBI[id];return[x,y+f.h*CS-i.height,Math.max(f.w*CS,i.width),i.height]}
@@ -228,7 +228,7 @@ function drawShop(t){
   c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,172,88,8);c.fillRect(128,172,RW-128,8);
   c.fillStyle='#4a2f1d';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,82,1.5);c.fillRect(128,170.5,RW-134,1.5);
   c.drawImage(A.mat,92,160,32,12);drawFrontDoor(c);
-  drawBackDoor(c);
+  drawHatch(c);
   if(webList().length)cobwebs(c);
   drawMess(c);
   if(D.rug)c.drawImage(A.rug,FX+L.rug.c*CS,FY+L.rug.r*CS,112,56);

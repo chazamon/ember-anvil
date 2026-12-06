@@ -70,13 +70,13 @@ function guideMarks(){
         if(!a){const ex=E.x+ROX,ey=E.y,stash=S.mess.find(id=>messOf(id).find==='stash'),grp=[jobs.filter(j=>j.k[0]==='d'),jobs.filter(j=>j.k[0]==='w'),jobs.filter(j=>j.k[0]==='m'&&j.k!=='m'+stash),jobs.filter(j=>j.k==='m'+stash)].find(g=>g.length)||jobs;
           a=grp.reduce((p,q)=>Math.hypot(q.x-ex,q.y-ey)<Math.hypot(p.x-ex,p.y-ey)?q:p);GLOCK=a.k}
         M.arrow=a}
-      else if(S.story.carryOre)M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
+      else if(S.story.carryOre)M.arrow=topOf([HATCH.x,HATCH.y,HATCH.w,HATCH.h]);
       return M;
     }
     if(S.phase==='morning'&&!S.mined){M.arrow=R2F(108,150);return M}
     const bt=brokenAll();
     if(bt.length&&S.bars.copper>=1){M.arrow=topOf(bbox(bt[0]));M.arrow.y-=12;bt.slice(1).forEach(k=>M.spark.push(topOf(bbox(k))));return M}
-    if(!S.items.length&&!S.shelves.some(Boolean)&&(hasOre()||canForge()||furnDone()))M.arrow=topOf([BACKDOOR.x,BACKDOOR.y,BACKDOOR.w,BACKDOOR.h]);
+    if(!S.items.length&&!S.shelves.some(Boolean)&&(hasOre()||canForge()||furnDone()))M.arrow=topOf([HATCH.x,HATCH.y,HATCH.w,HATCH.h]);
     return M;
   }
   if(SC==='street'){
@@ -160,7 +160,7 @@ function autoTips(){
   if(!S.intro||DLG||!$('sheet').hidden||tab!=='shop')return;
   if(SC==='shop'){
     if(S.day===1&&S.story.bram1&&jobsLeft()>1)return tip('clean','Tap anything that sparkles to clean it up.');
-    if(S.story.carryOre&&jobsLeft()===1)return tip('carry','Last job: carry the ore out the back door.');
+    if(S.story.carryOre&&jobsLeft()===1)return tip('carry','Last job: carry the ore down the hatch behind the counter.');
     if(S.day>1&&S.phase==='morning'&&!S.mined)return tip('go','Out the front door, then follow the road to the mines.');
     if(S.items.length&&freeSlot()>=0)return tip('stock','Put your new piece out on a table: tap Stock.');
     if(S.day>1&&brokenAll().length&&S.bars.copper>=1)return tip('fix','Tap anything with a hammer over it to fix it. One copper bar each.');

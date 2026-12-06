@@ -34,7 +34,7 @@ function cleanUp(id){
   const name={dust:'Swept up. Achoo.',crate:'Broken crate: kindling now',strawcrate:'Cleared the straw crate',stool:'Stool back on its feet',shelf:'Broken shelf: also kindling'}[m.k];
   if(m.find==='stash'){S.story.carryOre=1;save();
     say([{who:S.name,t:"Straw everywhere... hang on. There's something heavy under here."},{who:S.name,t:'Copper ore! A whole stash of it. Sneaky old man.'},
-         {who:S.name,t:"That's enough to fix up the tables and still forge something to sell. It goes on the ore pile out back for now."}],checkClean);return}
+         {who:S.name,t:"That's enough to fix up the tables and still forge something to sell. It goes on the ore pile down in the cellar for now."}],checkClean);return}
   toast(name);checkClean();
 }
 function checkClean(){render();
@@ -108,7 +108,7 @@ function bramBuy(){
 /* the counter card on the cleaning day */
 function day1Card(c){
   const left=jobsLeft(),done=JOBS-left;
-  c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done${S.story.carryOre?' · Carry the copper to the ore pile out back':jobName()?' · Next: '+jobName().toLowerCase():''}`:'Time for some sleep.'}</p></div>${left?'':'<button class="big pulse" id="sleep1">Sleep</button>'}</div>`;
+  c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done${S.story.carryOre?' · Carry the copper down the hatch to the cellar':jobName()?' · Next: '+jobName().toLowerCase():''}`:'Time for some sleep.'}</p></div>${left?'':'<button class="big pulse" id="sleep1">Sleep</button>'}</div>`;
   if($('sleep1'))$('sleep1').onclick=()=>{if(S.story.carryOre){S.inv.copper+=16;S.story.carryOre=0;S.story.oreStored=1}S.mess=[];S.webs=[];for(const k of DIRTY)S.dirt[k]=0;endDay()};
 }
 

@@ -43,7 +43,7 @@ function cost(n){trip.sta=Math.max(0,trip.sta-n);mHud();if(trip.sta<=0&&!trip.ou
 function gain(o,n){trip.haul[o]=(trip.haul[o]||0)+n;mHud()}
 function hit(x,y){
   if(!trip||trip.sta<=0)return;trip.dir=dirOf(x-trip.p.x,y-trip.p.y);const t=G[y][x];if(t.t!=='rock')return;
-  t.hp-=S.pick;sPick();fx(x,y,'*','#ffd66b');
+  t.hp-=S.pick;if(t.hp>0){if(SFXB.pick)sfx('pick');else sPick()}else{if(SFXB.crack)sfx('crack');else sPick()}fx(x,y,'*','#ffd66b');
   if(t.hp<=0){
     if(t.ore!=='stone'){const n=Math.random()<.2?2:1;gain(t.ore,n);fx(x,y,`+${n} ${t.ore}`,ORES[t.ore].c)}
     G[y][x]={t:t.ladder?'ladder':'floor',book:t.book};if(t.ladder)toast('The ladder down! Step on it to go deeper.');if(t.book)toast('Something leather under the rubble...');
