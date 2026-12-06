@@ -7,7 +7,7 @@ const OFF=document.createElement('canvas');OFF.width=480;OFF.height=360;
 const CAM={x:0,k:2,vw:240,W:480,H:360,sc:'',pan:0,edge:null};
 
 function camFocus(){
-  if(SC==='street')return SE.x-CAMX;
+  if(SC==='street')return (CAMLOOK??SE.x)-CAMX;
   if(SC==='work')return WE.x+ROX;
   const k=sess&&!sess.done&&sess.cust&&sess.cust.pos;
   if(k)return k.x+ROX;

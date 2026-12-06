@@ -113,11 +113,11 @@ const MINESIGN={k:'sign',x:588,b:124};PROPS.push(MINESIGN);
 const QUEUE=[['knight',345,140],['mage',355,150],['rogue',362,161]];
 const CLOUDS=[[20,10,1],[130,6,0],[250,14,1],[380,8,0],[500,12,1]];
 const SE={x:62,y:138,tx:null,ty:null,dir:0,then:null,moving:false};
-let CAMX=0;
+let CAMX=0,CAMLOOK=null;   /* CAMLOOK: a street x the camera looks at instead of Ember */
 const camFor=x=>Math.max(0,Math.min(STW-240,Math.round(x-120)));
 const SPOTS={door:{x:62,y:138}};
 function goStreet(){sCreak();if(S.phase==='evening'&&sess&&!sess.done)return;SC='street';SE.x=62;SE.y=138;SE.dir=0;SE.tx=null;CAMX=camFor(SE.x);render()}
-function goInside(){sCreak();SC='shop';E.x=cx(DOOR.c);E.y=cy(DOOR.r);E.dir=3;E.path=[];walkTo(DOOR.c,DOOR.r-2);render()}
+function goInside(){CAMLOOK=null;sCreak();SC='shop';E.x=cx(DOOR.c);E.y=cy(DOOR.r);E.dir=3;E.path=[];walkTo(DOOR.c,DOOR.r-2);render()}
 function streetWalk(x,y,then){SE.tx=Math.max(8,Math.min(STW-8,x));SE.ty=Math.max(busy?100:136,Math.min(174,y));SE.then=then||null}
 /* the end of Anvil Row: the cobbles give way to a dirt track that climbs to the mine mouth */
 function roadEnd(c){
@@ -149,7 +149,7 @@ function drawStreet(t){
   const ev=S.phase==='evening'||S.phase==='night';
   /* move Ember */
   if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>1.3){SE.dir=dirOf(dx,dy);SE.x+=dx/d*1.3;SE.y+=dy/d*1.3}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
-  const want=camFor(SE.x);CAMX+=Math.sign(want-CAMX)*Math.min(Math.abs(want-CAMX),2);
+  const want=camFor(CAMLOOK??SE.x);CAMX+=Math.sign(want-CAMX)*Math.min(Math.abs(want-CAMX),CAMLOOK!=null?3:2);
   const cx0=Math.round(CAMX);
   /* sky: flat bands and slow pixel clouds */
   const SKY=ev?['#3b2a52','#6a3d5e','#b8604a','#e08c50']:['#7fb6e0','#93c4e8','#aed3ee','#c9e3f3'];
@@ -195,8 +195,8 @@ function startIntro(){
       {who:'Mum & Dad',t:`He always said you had the knack. Go show them. (Dad says eat something green once a week.)`},
       {who:N,t:`So this is it. The Gilded Anvil.`,fn:()=>{SE.dir=3}},
       {who:N,t:`...Somebody's going to have to re-gild it. Guess that's me.`},
-      {who:N,t:`And across the road, the Iron Crown. With a queue. Of course it has a queue.`},
-      {who:N,t:`Fine. They've got a head start. I've got stubbornness. Runs in the family.`}
+      {who:N,t:`And down the road, the Iron Crown. With a queue. Of course it has a queue.`,fn:()=>{CAMLOOK=CROWN_DOOR.x;SE.dir=2}},
+      {who:N,t:`Fine. They've got a head start. I've got stubbornness. Runs in the family.`,fn:()=>{CAMLOOK=null;SE.dir=3}}
     ],()=>{goInside();setTimeout(()=>say([
       {who:N,t:`Oh, Uncle. When did you last pick up a broom?`},
       {who:N,t:`He used to sit me on that counter while he haggled. Never lost a sale. Never once.`},
