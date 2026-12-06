@@ -6,7 +6,7 @@ const BGM=new Audio('assets/music/valley_loop.mp3');BGM.loop=true;BGM.preload='a
 let bgmStarted=false,bgmFade=null;
 function musicFade(to,ms=1800){clearInterval(bgmFade);const from=BGM.volume,steps=Math.max(1,ms/60);let i=0;
   bgmFade=setInterval(()=>{i++;BGM.volume=Math.max(0,Math.min(1,from+(to-from)*i/steps));if(i>=steps){clearInterval(bgmFade);if(to===0)BGM.pause()}},60)}
-function musicOn(){if(!MUSIC)return;BGM.play().then(()=>{bgmStarted=true;musicFade(.32)}).catch(()=>{})}
+function musicOn(){if(!MUSIC)return;BGM.play().then(()=>{bgmStarted=true;musicFade(.2)}).catch(()=>{})}
 function musicBtn(){const b=$('mus');if(b)b.textContent=MUSIC?'Music on':'Music off'}
 /* phones only allow sound after the first tap */
 addEventListener('pointerdown',()=>{if(!bgmStarted)musicOn();loadSfx()},{once:false,passive:true});
