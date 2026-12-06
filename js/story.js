@@ -117,7 +117,10 @@ const FIXN={t:'table',books:'bookshelf',rack:'weapon rack'};
 const UPG={t:50,books:70,rack:60};
 function furnTap(X,Y){
   if(sess&&!sess.done)return false;
-  for(const id of ['plant','rack','books','t0','t1','t2','t3']){const b=bbox(id);if(!(X>=b[0]&&X<=b[0]+b[2]&&Y>=b[1]&&Y<=b[1]+b[3]))continue;
+  /* generous tap areas: a margin round each piece plus the hammer icon above it; the closest piece wins */
+  const hits=['plant','rack','books','t0','t1','t2','t3'].map(id=>{const b=bbox(id),P=7;
+    return(X>=b[0]-P&&X<=b[0]+b[2]+P&&Y>=b[1]-16&&Y<=b[1]+b[3]+P)?{id,d:Math.hypot(X-(b[0]+b[2]/2),Y-(b[1]+b[3]/2))}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
+  for(const {id} of hits.slice(0,1)){
     if(S.dirt[id]>0){S.dirt[id]--;save();audio();toast(S.dirt[id]===2?'Scrub, scrub...':S.dirt[id]===1?'Nearly there...':'Clean! Still wobbly, but clean.');checkClean();return true}
     if(id==='plant'){if(S.fx.plant){toast('Look at you. Thriving.');return true}
       if(S.story.watered){say([{who:S.name,t:"You've had your drink. Don't get greedy."}]);return true}

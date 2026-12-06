@@ -151,7 +151,7 @@ function autoTips(){
 (()=>{const V=$('shopc');let st=null;
   V.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,cam:CAM.pan,drag:false};V.setPointerCapture(e.pointerId)});
   V.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x;
-    if(!st.drag&&Math.abs(dx)>10)st.drag=true;
+    if(!st.drag&&Math.abs(dx)>22&&Math.abs(dx)>Math.abs(e.clientY-st.y)*1.5)st.drag=true;
     if(st.drag){CAM.dragging=true;const r=V.getBoundingClientRect();CAM.pan=st.cam-dx/r.width*CAM.vw}});
   V.addEventListener('pointerup',e=>{if(!st)return;const s0=st;st=null;CAM.dragging=false;if(s0.drag)return;
     let x=e.clientX,y=e.clientY;const r=V.getBoundingClientRect(),d=CAM.W/r.width,ed=CAM.edge;
