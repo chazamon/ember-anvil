@@ -85,6 +85,21 @@ function mineSummary(haul,msg){
 }
 
 /* ---- drawing ---- */
+/* the furnace: cold and grey until it's lit, then its own fire flickers softly (brighter while smelting) */
+let FLAY=null;
+function furnLayers(){if(FLAY)return FLAY;const i=WKI.furnace;if(!imgOk(i))return null;const W=i.naturalWidth,H=i.naturalHeight;
+  const mk=()=>{const k=document.createElement('canvas');k.width=W;k.height=H;return k};const src=mk(),cold=mk(),fire=mk();
+  src.getContext('2d').drawImage(i,0,0);const d=src.getContext('2d').getImageData(0,0,W,H),dc=new ImageData(new Uint8ClampedArray(d.data),W,H),df=new ImageData(W,H);
+  for(let p=0;p<d.data.length;p+=4){const r=d.data[p],g=d.data[p+1],b=d.data[p+2],a=d.data[p+3];if(!a)continue;const px=(p/4)%W,py=Math.floor(p/4/W);
+    /* only the fire in the mouth and the ash pit, not the red chimney bricks */
+    if(px>=11&&px<=35&&py>=28&&py<=46&&r>120&&r>b+60){const l=Math.round((r*.3+g*.5+b*.2)*.32);dc.data[p]=l+6;dc.data[p+1]=l+3;dc.data[p+2]=l;df.data[p]=r;df.data[p+1]=g;df.data[p+2]=b;df.data[p+3]=a}}
+  cold.getContext('2d').putImageData(dc,0,0);fire.getContext('2d').putImageData(df,0,0);return FLAY={cold,fire}}
+const furnFlick=t=>Math.max(0,Math.min(1,.5+.3*Math.sin(t/170)+.2*Math.sin(t/97+1.3)));
+function drawFurnace(c,t){const P=WK.furnace,i=WKI.furnace,L=furnLayers();if(!imgOk(i))return;
+  const w=i.naturalWidth*P.s,h=i.naturalHeight*P.s,x=Math.round(P.x-w/2),y=Math.round(P.b-h);
+  if(!S.lit&&L){c.drawImage(L.cold,x,y,w,h);return}
+  c.drawImage(i,x,y,w,h);
+  if(L){const busy=S.furnace&&!furnDone(),k=furnFlick(t);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(busy?.15:.05)+k*(busy?.2:.08);c.drawImage(L.fire,x,y,w,h);c.restore()}}
 function wImg(c,k,P){const i=WKI[k];if(!imgOk(i))return;const w=i.naturalWidth*P.s,h=i.naturalHeight*P.s;c.drawImage(i,Math.round(P.x-w/2),Math.round(P.b-h),w,h)}
 function drawWork(t){
   const c=OFF.getContext('2d');c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
@@ -99,7 +114,12 @@ function drawWork(t){
   /* move Ember */
   if(WE.tx!=null){const dx=WE.tx-WE.x,dy=WE.ty-WE.y,d=Math.hypot(dx,dy);WE.moving=d>1;
     if(d>1.3){WE.dir=dirOf(dx,dy);WE.x+=dx/d*1.3;WE.y+=dy/d*1.3}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
-  const items=Object.keys(WK).map(k=>({b:WK[k].b,d:()=>wImg(c,k,WK[k])}));
+  /* warm light on the floor in front of the furnace: two hard-edged bands, gently breathing */
+  const fk=furnFlick(t),busyF=S.furnace&&!furnDone();
+  if(S.lit){const F0=WK.furnace,a=(busyF?.11:.06)+fk*.04;c.fillStyle='#ffb04a';
+    c.globalAlpha=a;c.fillRect(F0.x-20,F0.b,40,4);c.fillRect(F0.x-16,F0.b+4,32,4);c.fillRect(F0.x-10,F0.b+8,20,3);
+    c.globalAlpha=a;c.fillRect(F0.x-12,F0.b,24,3);c.fillRect(F0.x-8,F0.b+3,16,3);c.globalAlpha=1}
+  const items=Object.keys(WK).map(k=>({b:WK[k].b,d:()=>k==='furnace'?drawFurnace(c,t):wImg(c,k,WK[k])}));
   items.push({b:WE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(WE.x-6,WE.y+2,12,2);
     drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/110)%6:0,WE.x,WE.y);
     if(WE.carry){const m=Object.keys(WE.carry)[0],i=WKI['ore_'+m];if(imgOk(i))c.drawImage(i,Math.round(WE.x-8),Math.round(WE.y-40+(WE.moving?Math.floor(t/110)%2:0)),16,16)}}});
@@ -108,7 +128,6 @@ function drawWork(t){
   const F=WK.furnace;
   if(S.furnace){
     if(!furnDone()){const p=Math.min(1,(Date.now()-S.furnace.t0)/S.furnace.dur);
-      c.fillStyle=Math.floor(t/180)%2?'#ffb347':'#ff7a2a';c.fillRect(F.x-5,F.b-21,10,3);
       c.fillStyle='#2a1a10';c.fillRect(F.x-12,F.b-50,24,4);c.fillStyle='#ffcf3f';c.fillRect(F.x-11,F.b-49,Math.round(22*p),2);
       const oi=WKI['ore_'+S.furnace.m];if(imgOk(oi))c.drawImage(oi,F.x+13,F.b-55,10,10);
     }else{const hb=WKI.bar_hot,a=Math.round(Math.sin(t/200)*1.5);

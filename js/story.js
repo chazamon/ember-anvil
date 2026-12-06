@@ -108,7 +108,7 @@ function bramBuy(){
 /* the counter card on the cleaning day */
 function day1Card(c){
   const left=jobsLeft(),done=JOBS-left;
-  c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done`:'Time for some sleep.'}</p></div>${left?'':'<button class="big pulse" id="sleep1">Sleep</button>'}</div>`;
+  c.innerHTML=`<div class="brow"><div class="bt"><p class="lead">${left?'Cleaning day':'All clean!'}</p><p class="sub">${left?`${done} of ${JOBS} jobs done${S.story.carryOre?' · Carry the copper to the ore pile out back':jobName()?' · Next: '+jobName().toLowerCase():''}`:'Time for some sleep.'}</p></div>${left?'':'<button class="big pulse" id="sleep1">Sleep</button>'}</div>`;
   if($('sleep1'))$('sleep1').onclick=()=>{if(S.story.carryOre){S.inv.copper+=16;S.story.carryOre=0;S.story.oreStored=1}S.mess=[];S.webs=[];for(const k of DIRTY)S.dirt[k]=0;endDay()};
 }
 

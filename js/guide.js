@@ -40,6 +40,17 @@ const brokenAll=()=>['t0','t1','t2','t3','rack','books'].filter(k=>!S.fx[k]&&!(S
 const canForge=()=>RECIPES.some(r=>known(r)&&has(r.need));
 const hasOre=()=>OK.some(m=>S.inv[m]>=ORE_PER_BAR);
 let GQ=0;
+/* plain words for the job the arrow is on, shown under the job count */
+function jobName(){
+  const live=k=>k&&(k[0]==='d'?S.dirt[k.slice(1)]>0:k[0]==='w'?webList().includes(k.slice(1)):k[0]==='m'&&S.mess.some(x=>String(x)===k.slice(1)));
+  let key=live(GLOCK)?GLOCK:null;
+  if(!key){const d=DIRTY.find(k=>S.dirt[k]>0),w=webList()[0],stash=S.mess.find(id=>messOf(id).find==='stash'),m=S.mess.find(x=>x!==stash)??stash;
+    key=d?'d'+d:w?'w'+w:m!==undefined?'m'+m:null}
+  if(!key)return '';const t=key[0],id=key.slice(1);
+  if(t==='d')return `Scrub the ${id[0]==='t'?'table':id==='books'?'bookshelf':'weapon rack'}`;
+  if(t==='w')return 'Knock down a cobweb';
+  if(t==='m'){const m=messOf(id);return m?`Clear the ${{dust:'dust pile',crate:'broken crate',strawcrate:'straw crate',stool:'fallen stool',shelf:'broken shelf'}[m.k]||'mess'}`:''}
+  return ''}
 function guideMarks(){
   const M={arrow:null,spark:[]};
   /* nothing while someone's talking, a scene is playing out, or one is about to start; then a short pause */
@@ -50,7 +61,7 @@ function guideMarks(){
     const plantNeeds=!S.fx.plant&&!S.story.watered;
     if(plantNeeds)M.spark.push(topOf(bbox('plant')));
     if(S.day===1){
-      const jobs=[...S.mess.map(id=>({k:'m'+id,...topOf(messBox(messOf(id)))})),...webList().map(id=>{const W=webOf(id);return{k:'w'+id,...R2F(W.x+W.w/2,W.y+W.h)}}),
+      const jobs=[...S.mess.map(id=>({k:'m'+id,...topOf(messBox(messOf(id)))})),...webList().map(id=>{const W=webOf(id);return{k:'w'+id,...R2F(W.x+W.w/2,W.y+W.h*.55)}}),
         ...DIRTY.filter(k=>S.dirt[k]>0).map(k=>({k:'d'+k,...topOf(bbox(k))}))];
       M.spark.push(...jobs);
       /* stick with one job until it's done, so the arrow doesn't hop about as Ember walks past things */
