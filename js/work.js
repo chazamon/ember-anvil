@@ -1,7 +1,7 @@
 /* ---------- THE WORKSHOP (behind the shop) ----------
    Carry an ore pile to the furnace, let it smelt (it keeps going while you're away: Uncle's
    ember spirit tends it), collect the bars, then forge at the anvil. Everything faces N/E/S/W. */
-const WKI=Object.fromEntries(['furnace','anvil','quench','rack','orepile','bellows','bench',
+const WKI=Object.fromEntries(['furnace','anvil','quench','rack','orepile','bellows','bench','coal','sack','bucket','toolbarrel','lantern','chainlamp',
   ...OK.map(m=>'ore_'+m),...OK.map(m=>'bar_'+m),'bar_hot'].map(k=>{const i=new Image();i.src=`assets/work/${k}.png`;return[k,i]}));
 const SMELT_MS=6000;               /* real seconds per load, plus a little per bar */
 const ORE_PER_BAR=2;
@@ -9,6 +9,9 @@ const ORE_PER_BAR=2;
 const WK={
   rack:{x:25,b:31,s:.5},furnace:{x:60,b:66,s:.75},bellows:{x:90,b:64,s:.5},bench:{x:164,b:64,s:.5},
   anvil:{x:104,b:116,s:.5},quench:{x:132,b:118,s:.5},orepile:{x:34,b:152,s:.5}};
+/* cellar dressing: nothing to tap, just makes the place feel worked in */
+const WDEC=[{k:'coal',x:30,b:78},{k:'sack',x:14,b:128},{k:'bucket',x:152,b:122},{k:'toolbarrel',x:190,b:100},
+  {k:'lantern',x:34,b:36,lamp:1},{k:'lantern',x:186,b:36,lamp:1},{k:'chainlamp',x:150,b:40,lamp:1}];
 const WSPOT={furnace:{x:60,y:76,dir:3},anvil:{x:104,y:128,dir:3},orepile:{x:54,y:150,dir:1},door:{x:132,y:66,dir:3}};
 /* the ladder up to the hatch, against the back wall */
 const LADDER={x:132,b:64};
@@ -127,6 +130,10 @@ function drawWork(t){
     c.globalAlpha=a;c.fillRect(F0.x-20,F0.b,40,4);c.fillRect(F0.x-16,F0.b+4,32,4);c.fillRect(F0.x-10,F0.b+8,20,3);
     c.globalAlpha=a;c.fillRect(F0.x-12,F0.b,24,3);c.fillRect(F0.x-8,F0.b+3,16,3);c.globalAlpha=1}
   const items=Object.keys(WK).map(k=>({b:WK[k].b,d:()=>k==='furnace'?drawFurnace(c,t):wImg(c,k,WK[k])}));
+  /* lanterns: a small warm patch on the wall/floor under each, hard-edged and breathing slowly */
+  for(const d of WDEC)if(d.lamp){const a=.05+.025*Math.sin(t/300+d.x);c.fillStyle='#ffc46a';c.globalAlpha=a;
+    c.fillRect(d.x-9,d.b-14,18,16);c.fillRect(d.x-6,d.b+2,12,4);c.globalAlpha=a*.8;c.fillRect(d.x-5,d.b-10,10,10);c.globalAlpha=1}
+  for(const d of WDEC)items.push({b:d.lamp?0:d.b,d:()=>wImg(c,d.k,{x:d.x,b:d.b,s:.5})});
   items.push({b:LADDER.b-30,d:()=>{if(imgOk(LDI))c.drawImage(LDI,LADDER.x-6,LADDER.b-62,12,62)}});
   items.push({b:WE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(WE.x-6,WE.y+2,12,2);
     drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/110)%6:0,WE.x,WE.y);
