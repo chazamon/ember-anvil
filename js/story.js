@@ -22,7 +22,7 @@ function messTap(X,Y){
   if(S.day!==1)return false;
   for(const id of S.mess){const m=messOf(id);const b=messBox(m);
     if(X>=b[0]-3&&X<=b[0]+b[2]+3&&Y>=b[1]-3&&Y<=b[1]+b[3]+3){const t=cellAt(m.x,m.b+6);walkTo(t.c,t.r,()=>cleanUp(id));return true}}
-  for(const id of webList()){const W=webOf(id);if(!(X>=W.x-8&&X<=W.x+W.w+8&&Y<=W.y+W.h+12))continue;
+  for(const id of webList()){const W=webOf(id);if(!(X>=W.x-4&&X<=W.x+W.w+4&&Y>=W.y-4&&Y<=W.y+W.h+6))continue;
     const cc=Math.max(1,Math.min(FC-2,Math.round((W.x+W.w/2-FX-4)/CS))),rr=W.y>=40?Math.min(FR-1,Math.round((W.y+W.h-FY)/CS)+1):0;
     walkTo(cc,rr,()=>{E.dir=3;S.webs=webList().filter(x=>x!==id);spend(4);save();sTick();haptic(12);
       toast(S.webs.length?['Swish. One down.','Sorry, spider.','Down it comes.','Achoo! Dusty.','Another one gone.'][S.webs.length%5]:'Cobwebs gone. Sorry, spiders.');poof();checkClean()});return true}
@@ -119,7 +119,8 @@ function furnTap(X,Y){
   if(sess&&!sess.done)return false;
   /* generous tap areas: a margin round each piece plus the hammer icon above it; the closest piece wins */
   const hits=['plant','rack','books','t0','t1','t2','t3'].map(id=>{const b=bbox(id),P=7;
-    return(X>=b[0]-P&&X<=b[0]+b[2]+P&&Y>=b[1]-16&&Y<=b[1]+b[3]+P)?{id,d:Math.hypot(X-(b[0]+b[2]/2),Y-(b[1]+b[3]/2))}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
+    const inside=X>=b[0]&&X<=b[0]+b[2]&&Y>=b[1]&&Y<=b[1]+b[3];
+    return(X>=b[0]-P&&X<=b[0]+b[2]+P&&Y>=b[1]-16&&Y<=b[1]+b[3]+P)?{id,d:(inside?0:1000)+Math.hypot(X-(b[0]+b[2]/2),Y-(b[1]+b[3]/2))}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
   if(!hits.length)return false;const id=hits[0].id;
   /* walk round to the front of it first, face it, then do the job */
   const p=S.layout[id],d=id==='plant'?{w:2,h:2}:dimOf(id),fc=Math.max(0,Math.min(FC-1,p.c+(d.w>>1))),fr=Math.min(FR-1,p.r+d.h);

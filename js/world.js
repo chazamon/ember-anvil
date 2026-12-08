@@ -80,8 +80,8 @@ function emberShop(c,t,L2){
     if(S.story&&S.story.carryOre){const oi=WKI.ore_copper;if(imgOk(oi))c.drawImage(oi,Math.round(E.x-8),Math.round(E.y+off-40),16,16)}}});
 }
 /* six cobwebs, each its own little job */
-const WEBS=[{id:'tl',x:6,y:0,w:30,h:27},{id:'tr',x:172,y:0,w:30,h:27,flip:1},{id:'bl',x:6,y:48,w:22,h:20,a:.8},{id:'br',x:178,y:48,w:22,h:20,flip:1,a:.8},
-  {id:'s1',x:92,y:0,w:12,h:30,strand:1},{id:'s2',x:130,y:0,w:10,h:26,strand:1}];
+const WEBS=[{id:'tl',x:6,y:0,w:30,h:27},{id:'tr',x:140,y:0,w:26,h:24,flip:1},{id:'bl',x:6,y:48,w:22,h:20,a:.8},{id:'br',x:180,y:92,w:22,h:20,flip:1,a:.8},
+  {id:'s1',x:92,y:0,w:12,h:30,strand:1},{id:'s2',x:118,y:0,w:10,h:26,strand:1}];
 const webList=()=>Array.isArray(S.webs)?S.webs:(S.webs?WEBS.map(w=>w.id):[]);
 const webOf=id=>WEBS.find(w=>w.id===id);
 function cobwebs(c){
@@ -105,6 +105,12 @@ $('shopc').addEventListener('scenetap',e=>{
   if(SC==='work')return workTap(X,Y);
   if(SC==='bed')return bedTap(X,Y);
   if(X>=STAIRS.x-2&&X<=STAIRS.x+STAIRS.w+2&&Y>=STAIRS.y&&Y<=STAIRS.y+STAIRS.h+6){goUp();return}
+  /* a tap right on a piece of furniture goes to that piece, even if clutter or a cobweb is close by */
+  const inR=(b,p)=>X>=b[0]-p&&X<=b[0]+b[2]+p&&Y>=b[1]-p&&Y<=b[1]+b[3]+p;
+  /* whatever is drawn in front wins: cobwebs are on the walls behind everything; clutter only if it sits in front */
+  const fb=Math.max(-1,...['plant','rack','books','t0','t1','t2','t3'].filter(id=>S.layout[id]&&inR(bbox(id),0)).map(id=>{const b=bbox(id);return b[1]+b[3]}));
+  const mb=S.day===1?Math.max(-1,...S.mess.filter(id=>inR(messBox(messOf(id)),0)).map(id=>messOf(id).b)):-1;
+  if(fb>=0&&mb<fb&&furnTap(X,Y))return;
   if(messTap(X,Y))return;
   if(furnTap(X,Y))return;
   if(sess&&!sess.done)return;
