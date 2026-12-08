@@ -96,7 +96,7 @@ function drawHatch(c){const i=performance.now()-HOPEN<450?HTI.hatch_open:HTI.hat
 function goDown(){walkTo(HATCH.c,HATCH.r,()=>{E.dir=3;HOPEN=performance.now();sCreak();setTimeout(goWork,380)})}
 
 /* ---- taps on the shop canvas ---- */
-function scenePoint(e){const R0=$('shopc').getBoundingClientRect();return{X:CAM.x+(e.clientX-R0.left)/R0.width*CAM.vw,Y:(e.clientY-R0.top)/R0.height*180}}
+function scenePoint(e){const R0=$('shopc').getBoundingClientRect();return{X:CAM.x+(e.clientX-R0.left)/R0.width*CAM.vw,Y:(e.clientY-R0.top)/R0.height*(CAM.vh||180)}}
 $('shopc').addEventListener('scenetap',e=>{
   tipTapped();if(edit||DLG||!S.intro||!$('sheet').hidden||busy)return;audio();
   let {X,Y}=scenePoint(e);

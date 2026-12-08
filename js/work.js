@@ -8,11 +8,13 @@ const ORE_PER_BAR=2;
 /* layout in room coordinates (the room is RW wide, drawn ROX in, like the shop) */
 const WK={
   rack:{x:25,b:31,s:.5},furnace:{x:60,b:66,s:.75},bellows:{x:90,b:64,s:.5},bench:{x:164,b:64,s:.5},
-  anvil:{x:104,b:116,s:.5},quench:{x:132,b:118,s:.5},orepile:{x:34,b:152,s:.5}};
+  anvil:{x:96,b:98,s:.5},quench:{x:124,b:100,s:.5},orepile:{x:182,b:126,s:.5}};
+/* the cellar is snug: the view stops at its front wall (WVH tall instead of the usual 180) */
+const WVH=140,WFLOOR=132;
 /* cellar dressing: nothing to tap, just makes the place feel worked in */
-const WDEC=[{k:'coal',x:30,b:78},{k:'sack',x:14,b:128},{k:'bucket',x:152,b:122},{k:'toolbarrel',x:190,b:100},
+const WDEC=[{k:'coal',x:28,b:80},{k:'sack',x:14,b:96},{k:'bucket',x:142,b:102},{k:'toolbarrel',x:196,b:88},
   {k:'lantern',x:34,b:36,lamp:1},{k:'lantern',x:186,b:36,lamp:1},{k:'chainlamp',x:150,b:40,lamp:1}];
-const WSPOT={furnace:{x:60,y:76,dir:3},anvil:{x:104,y:128,dir:3},orepile:{x:54,y:150,dir:1},door:{x:132,y:66,dir:3}};
+const WSPOT={furnace:{x:60,y:76,dir:3},anvil:{x:96,y:110,dir:3},orepile:{x:160,y:124,dir:2},door:{x:132,y:66,dir:3}};
 /* the ladder up to the hatch, against the back wall */
 const LADDER={x:132,b:64};
 const LDI=new Image();LDI.src='assets/work/ladder.png';
@@ -23,13 +25,13 @@ if(S.furnace===undefined)S.furnace=null;
 
 function goWork(){SC='work';WE.x=LADDER.x;WE.y=LADDER.b+2;WE.dir=0;WE.tx=null;if(S.story.carryOre)WE.carry={copper:16};wWalk(LADDER.x,LADDER.b+14);show('shop')}
 function leaveWork(){sCreak();SC='shop';HOPEN=performance.now();E.x=cx(HATCH.c);E.y=cy(HATCH.r);E.dir=0;E.path=[];walkTo(HOME.c,HOME.r);render()}
-function wWalk(x,y,then){WE.tx=Math.max(14,Math.min(RW-14,x));WE.ty=Math.max(72,Math.min(170,y));WE.then=then||null}
+function wWalk(x,y,then){WE.tx=Math.max(14,Math.min(RW-14,x));WE.ty=Math.max(72,Math.min(WFLOOR-4,y));WE.then=then||null}
 const furnDone=()=>S.furnace&&Date.now()>=S.furnace.t0+S.furnace.dur;
 function wBox(k){const P=WK[k],i=WKI[k];const w=(i.naturalWidth||40)*P.s,h=(i.naturalHeight||40)*P.s;return[P.x-w/2,P.b-h,w,h]}
 const inBox=(X,Y,b,pad=3)=>X>=b[0]-pad&&X<=b[0]+b[2]+pad&&Y>=b[1]-pad&&Y<=b[1]+b[3]+pad;
 
 function workTap(X,Y){
-  if(inBox(X,Y,wBox('orepile')))return wWalk(WSPOT.orepile.x,WSPOT.orepile.y,()=>{WE.dir=1;pickOre()});
+  if(inBox(X,Y,wBox('orepile')))return wWalk(WSPOT.orepile.x,WSPOT.orepile.y,()=>{WE.dir=2;pickOre()});
   if(inBox(X,Y,wBox('furnace')))return wWalk(WSPOT.furnace.x,WSPOT.furnace.y,()=>{WE.dir=3;useFurnace()});
   if(inBox(X,Y,wBox('anvil')))return wWalk(WSPOT.anvil.x,WSPOT.anvil.y,()=>{WE.dir=3;
     if(WE.carry)return say([{who:S.name,t:"Hammering raw ore? Uncle would've clipped my ear. Furnace first."}]);show('forge')});
@@ -119,8 +121,8 @@ function drawWork(t){
   }else{c.drawImage(A.floor,0,0,RW*2,264,0,48,RW,132);c.drawImage(A.wall,0,0,(A.wall.naturalWidth||A.wall.width)*RW/240,A.wall.naturalHeight||A.wall.height,0,0,RW,48)}
   /* soot on the wall above the furnace */
   c.fillStyle='rgba(20,12,8,.35)';c.fillRect(44,0,32,40);c.fillStyle='rgba(20,12,8,.2)';c.fillRect(40,0,40,46);
-  c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,172,RW,8);
-  c.fillStyle='#3a3530';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,RW-12,1.5);
+  c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,WFLOOR,RW,180-WFLOOR);
+  c.fillStyle='#3a3530';c.fillRect(6,48,1.5,WFLOOR-48);c.fillRect(RW-7.5,48,1.5,WFLOOR-48);c.fillRect(6,WFLOOR-1.5,RW-12,1.5);
   /* move Ember */
   if(WE.tx!=null){const dx=WE.tx-WE.x,dy=WE.ty-WE.y,d=Math.hypot(dx,dy);WE.moving=d>1;
     if(d>1.3){WE.dir=dirOf(dx,dy);WE.x+=dx/d*1.3;WE.y+=dy/d*1.3}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}

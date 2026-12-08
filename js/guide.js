@@ -19,16 +19,16 @@ function present(t){
   const V=$('shopc'),r=V.getBoundingClientRect();if(!r.width||!r.height)return;
   const d=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);
   if(V.width!==W||V.height!==H){V.width=W;V.height=H}
-  const k=H/180,vw=W/k,room=SC!=='street',lo=room?ROX:0,hi=room?ROX+RW:240;
+  const vh=SC==='work'?WVH:180,k=H/vh,vw=W/k,room=SC!=='street',lo=room?ROX:0,hi=room?ROX+RW:240;
   let tx;
   if(vw>=hi-lo)tx=(lo+hi)/2-vw/2;
   else{tx=Math.max(lo,Math.min(hi-vw,camFocus()-vw/2+CAM.pan));if(CAM.dragging)CAM.pan=tx-(camFocus()-vw/2)}
   /* snap when the scene or the screen size changes, glide otherwise */
   if(CAM.sc!==SC||Math.abs(CAM.vw-vw)>.5)CAM.x=tx;else CAM.x+=(tx-CAM.x)*.12;
-  Object.assign(CAM,{k,vw,W,H,sc:SC});
+  Object.assign(CAM,{k,vw,vh,W,H,sc:SC});
   const c=V.getContext('2d');c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
   c.fillStyle='#120b08';c.fillRect(0,0,W,H);
-  c.drawImage(OFF,0,0,480,360,Math.round(-CAM.x*k),0,Math.round(240*k),H);
+  c.drawImage(OFF,0,0,480,vh*2,Math.round(-CAM.x*k),0,Math.round(240*k),H);
   drawGuide(c,t);autoTips();dockPulse();
 }
 
@@ -187,7 +187,7 @@ function autoTips(){
     const nh=edit&&nudgeHit(e);if(nh){nudge(nh.dc,nh.dr);return}
     let x=e.clientX,y=e.clientY;const r=V.getBoundingClientRect(),d=CAM.W/r.width,ed=CAM.edge;
     if(ed&&CAM.target){const px=(x-r.left)*d,py=(y-r.top)*d;
-      if(px>=ed.x&&px<=ed.x+ed.w&&py>=ed.y&&py<=ed.y+ed.h){x=r.left+(CAM.target.x+0-CAM.x)/CAM.vw*r.width;y=r.top+(CAM.target.y+6)/180*r.height}}
+      if(px>=ed.x&&px<=ed.x+ed.w&&py>=ed.y&&py<=ed.y+ed.h){x=r.left+(CAM.target.x+0-CAM.x)/CAM.vw*r.width;y=r.top+(CAM.target.y+6)/(CAM.vh||180)*r.height}}
     CAM.pan=0;V.dispatchEvent(Object.assign(new Event('scenetap'),{clientX:x,clientY:y}))});
   V.addEventListener('pointercancel',()=>{st=null;CAM.dragging=false;if(EDRAG.on){EDRAG.on=false;S.layout[EDRAG.id]={...S.layout[EDRAG.id],c:EDRAG.c0,r:EDRAG.r0}}});
 })();
