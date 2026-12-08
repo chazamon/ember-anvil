@@ -128,7 +128,7 @@ const imgOk=i=>i&&i.complete&&i.naturalWidth>0;
 const BLD=[{k:'gild',x:4,b:128},{k:'house',x:128,b:128},{k:'house1',x:214,b:128},{k:'crown',x:294,b:128},{k:'house2',x:404,b:128},{k:'house4',x:482,b:128}];
 /* props: centre x, base y */
 const PROPS=[{k:'windowbox',x:25,b:123},{k:'board',x:96,b:127},{k:'cat',x:82,b:134},{k:'bush',x:122,b:127},
-  {k:'pots',x:186,b:131},{k:'lamp',x:211,b:135},{k:'barrow',x:256,b:136},{k:'crates',x:304,b:135},{k:'barrel',x:390,b:133},
+  {k:'pots',x:195,b:131},{k:'lamp',x:215,b:135},{k:'barrow',x:275,b:136},{k:'crates',x:304,b:135},{k:'barrel',x:390,b:133},
   {k:'trough',x:501,b:137},{k:'lamp',x:478,b:135}];
 const MINESIGN={k:'sign',x:588,b:124};PROPS.push(MINESIGN);
 const QUEUE=[['guard2',345,140],['mage',355,150],['rogue',362,161]];   /* not the knight: that's Bram, and he's at your door */
