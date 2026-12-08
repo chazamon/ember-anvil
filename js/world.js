@@ -206,8 +206,9 @@ function drawStreet(t){
   items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/240)%6:0,SE.x,SE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
-  /* plain dark lettering, straight: the gold shadow and the tilt both made it harder to read */
-  if(imgOk(STI.gild)){pixText(c,'GILDED',64.2,76.5,'#2a1608');pixText(c,'ANVIL',64.2,81,'#2a1608')}
+  /* the shop name as a normal text box, then turned to sit on the tilted board */
+  if(imgOk(STI.gild)){c.save();c.translate(64.2,80.3);c.rotate(-Math.atan(.1));c.fillStyle='#2a1608';
+    c.font='700 5.6px "Pixelify Sans", monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('GILDED',0,-2.6);c.fillText('ANVIL',0,2.8);c.restore()}
   /* sign text + unread-notice marker */
   pixText(c,'MINES',MINESIGN.x-0.75,MINESIGN.b-20,'#2a1a0e','#c9955c');
   c.setTransform(2,0,0,2,0,0);
