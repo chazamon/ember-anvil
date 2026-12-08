@@ -17,6 +17,10 @@ function rCounter(){
     c.innerHTML=bar('Cellar forge',fs,'<button id="wshop">Up to the shop</button>');
     $('wshop').onclick=()=>leaveWork();return;
   }
+  if(SC==='bed'){
+    c.innerHTML=bar('Bedroom',bedtime()?'Tap the bed to sleep.':'Your room above the shop.','<button id="bdown">Downstairs</button>');
+    $('bdown').onclick=()=>bWalk(STAIRS.x+13,64,()=>{WE.dir=3;goDownstairs()});return;
+  }
   if(SC==='street'){
     const pr=S.paper&&S.paper.day===S.day&&S.paper.read;
     c.innerHTML=bar('Anvil Row',pr?`Today: ${paper().b}`:S.phase==='morning'?"Today's news is on the noticeboard.":'',`<button id="inside">Go inside</button>`);
@@ -36,7 +40,7 @@ function rCounter(){
     }
     if($('open'))$('open').onclick=openShop;$('mv').onclick=()=>{edit=true;sel=null;rCounter()};return;
   }
-  if(sess.done){c.innerHTML=summaryHtml();$('sleep').onclick=endDay;return}
+  if(sess.done){c.innerHTML=summaryHtml();$('sleep').onclick=goUp;return}
   const k=sess.cust;
   if(sess.phase==='browse'){
     c.innerHTML=bar(k.label,k.carry?'Bringing something to the counter...':'Having a look around...','',`<div class="bbtns"><button id="early">Close early</button></div>`);
@@ -211,6 +215,7 @@ const DRAW={
 function drawShop(t){
   if(SC==='street'){drawStreet(t);return}
   if(SC==='work'){drawWork(t);return}
+  if(SC==='bed'){drawBed(t);return}
   const c=OFF.getContext('2d'),D=S.decor,L=S.layout;c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
   c.fillStyle='#120b08';c.fillRect(0,0,240,180);c.setTransform(2,0,0,2,ROX*2,0);
   c.drawImage(A.floor,0,0,RW*2,264,0,48,RW,132);
@@ -228,7 +233,7 @@ function drawShop(t){
   c.fillStyle='#2a1a10';c.fillRect(0,0,6,180);c.fillRect(RW-6,0,6,180);c.fillRect(0,172,88,8);c.fillRect(128,172,RW-128,8);
   c.fillStyle='#4a2f1d';c.fillRect(6,48,1.5,124);c.fillRect(RW-7.5,48,1.5,124);c.fillRect(6,170.5,82,1.5);c.fillRect(128,170.5,RW-134,1.5);
   c.drawImage(A.mat,92,160,32,12);drawFrontDoor(c);
-  drawHatch(c);
+  drawHatch(c);drawStairs(c);
   if(webList().length)cobwebs(c);
   drawMess(c);
   if(D.rug)c.drawImage(A.rug,FX+L.rug.c*CS,FY+L.rug.r*CS,112,56);

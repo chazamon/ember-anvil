@@ -45,5 +45,5 @@ function readPaper(){
 /* the night summary */
 function summaryHtml(){
   const m=(sess.missed||[]).length;
-  return`<div class="brow"><div class="bt"><p class="lead">Closed for the night</p><p class="sub">Sold ${sess.sold||0} · earned ${sess.earned}g${m?` · ${m} left with nothing`:''}</p></div><button class="big pulse" id="sleep">Sleep</button></div>`;
+  return`<div class="brow"><div class="bt"><p class="lead">Closed for the night</p><p class="sub">Sold ${sess.sold||0} · earned ${sess.earned}g${m?` · ${m} left with nothing`:''}</p></div><button class="big pulse" id="sleep">Go up to bed</button></div>`;
 }

@@ -103,6 +103,8 @@ $('shopc').addEventListener('scenetap',e=>{
   if(SC==='street')return streetTap(X,Y);
   X-=ROX;
   if(SC==='work')return workTap(X,Y);
+  if(SC==='bed')return bedTap(X,Y);
+  if(X>=STAIRS.x-2&&X<=STAIRS.x+STAIRS.w+2&&Y>=STAIRS.y&&Y<=STAIRS.y+STAIRS.h+6){goUp();return}
   if(messTap(X,Y))return;
   if(furnTap(X,Y))return;
   if(sess&&!sess.done)return;

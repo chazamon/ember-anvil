@@ -9,7 +9,7 @@ const CAM={x:0,k:2,vw:240,W:480,H:360,sc:'',pan:0,edge:null};
 
 function camFocus(){
   if(SC==='street')return (CAMLOOK??SE.x)-CAMX;
-  if(SC==='work')return WE.x+ROX;
+  if(SC==='work'||SC==='bed')return WE.x+ROX;
   const k=sess&&!sess.done&&sess.cust&&sess.cust.pos;
   if(k)return k.x+ROX;
   if(BRAM.on)return (BRAM.x+E.x)/2+ROX;
@@ -19,7 +19,7 @@ function present(t){
   const V=$('shopc'),r=V.getBoundingClientRect();if(!r.width||!r.height)return;
   const d=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);
   if(V.width!==W||V.height!==H){V.width=W;V.height=H}
-  const vh=SC==='work'?WVH:180,k=H/vh,vw=W/k,room=SC!=='street',lo=room?ROX:0,hi=room?ROX+RW:240;
+  const vh=(SC==='work'||SC==='bed')?WVH:180,k=H/vh,vw=W/k,room=SC!=='street',lo=room?ROX:0,hi=room?ROX+RW:240;
   let tx;
   if(vw>=hi-lo)tx=(lo+hi)/2-vw/2;
   else{tx=Math.max(lo,Math.min(hi-vw,camFocus()-vw/2+CAM.pan));if(CAM.dragging)CAM.pan=tx-(camFocus()-vw/2)}
@@ -90,7 +90,7 @@ function guideMarks(){
     return M;
   }
   if(SC==='work'){
-    const at=k=>topOf(wBox(k)),door=R2F(108,150);
+    const at=k=>topOf(wBox(k)),door=R2F(LADDER.x,LADDER.b-24);
     if(S.story.carryOre){M.arrow=at('orepile');return M}
     if(WE.carry||furnDone()){M.arrow=at('furnace');return M}
     if(!S.lit&&(hasOre()||S.day===1)){M.arrow=at('furnace');return M}
