@@ -1,7 +1,7 @@
 /* ---------- STORY: day 1 cleaning, Bram's licence, Bram on day 2 ---------- */
 const CLI=Object.fromEntries(['dust','crate','strawcrate','stool','shelf','journal','note'].map(k=>{const i=new Image();i.src=`assets/clutter/${k}.png`;return[k,i]}));
 /* clutter in shop-room coordinates: centre x, base y; find = what's hidden under it */
-const MESS0=[{id:'d1',k:'dust',x:22,b:152},{id:'d2',k:'dust',x:70,b:160,flip:1},{id:'d3',k:'dust',x:150,b:162},
+const MESS0=[{id:'d1',k:'dust',x:44,b:142},{id:'d2',k:'dust',x:70,b:160,flip:1},{id:'d3',k:'dust',x:150,b:162},
   {id:'cr',k:'crate',x:24,b:112},{id:'sc',k:'strawcrate',x:184,b:152,find:'stash'},{id:'st',k:'stool',x:156,b:76},{id:'sh',k:'shelf',x:52,b:74}];
 if(S.mess===null||S.mess===undefined)S.mess=S.day===1?MESS0.map(m=>m.id):[];
 const MS=.5;
