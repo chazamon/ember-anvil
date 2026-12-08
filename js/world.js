@@ -207,7 +207,7 @@ function drawStreet(t){
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
   /* the shop name as a normal text box, then turned to sit on the tilted board */
-  if(imgOk(STI.gild)){c.save();c.translate(64.2,80.3);c.rotate(-Math.atan(.1));c.fillStyle='#2a1608';
+  if(imgOk(STI.gild)){c.save();c.translate(64.8,79.6);c.rotate(-Math.atan(.13));c.fillStyle='#2a1608';
     c.font='700 5.6px "Pixelify Sans", monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('GILDED',0,-2.6);c.fillText('ANVIL',0,2.8);c.restore()}
   /* sign text + unread-notice marker */
   pixText(c,'MINES',MINESIGN.x-0.75,MINESIGN.b-20,'#2a1a0e','#c9955c');
