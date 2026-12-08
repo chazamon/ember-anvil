@@ -8,6 +8,14 @@ E:['11111','10000','10000','11110','10000','10000','11111'],G:['01110','10001','
 I:['11111','00100','00100','00100','00100','00100','11111'],L:['10000','10000','10000','10000','10000','10000','11111'],
 M:['10001','11011','10101','10101','10001','10001','10001'],N:['10001','11001','10101','10011','10001','10001','10001'],
 S:['01111','10000','10000','01110','00001','00001','11110'],V:['10001','10001','10001','10001','01010','01010','00100']};
+/* sign lettering written straight, then the whole block turned to sit on a tilted board (crisp, no stepped letters) */
+const PTR={};
+function pixTextRot(c,lines,cx,cy,ang,col,hi){const key=lines.join('|')+col+hi;let t=PTR[key];
+  if(!t){const Q=4,w=Math.max(...lines.map(l=>l.length))*6+1,h=lines.length*9+1;t=document.createElement('canvas');t.width=w*Q;t.height=h*Q;const x=t.getContext('2d');x.scale(Q,Q);t.Q=Q;
+    const put=(dy,cl)=>{x.fillStyle=cl;lines.forEach((str,li)=>{const lw=str.length*6-1,x0=Math.round((w-lw)/2);[...str].forEach((ch,i)=>{const g=GLY[ch];if(!g)return;
+      g.forEach((row,j)=>{for(let k=0;k<5;k++)if(row[k]==='1')x.fillRect(x0+i*6+k,li*9+j+dy,1,1)})})})};
+    if(hi)put(1,hi);put(0,col);PTR[key]=t}
+  c.save();c.translate(cx,cy);c.rotate(ang);c.imageSmoothingEnabled=false;const q=t.Q*2;c.drawImage(t,-t.width/q/2,-t.height/q/2,t.width/q,t.height/q);c.restore()}
 function pixText(c,str,cx,y,col,hi,slope){
   const p=.5,w=str.length*6-1,x0=Math.round((cx-w*p/2)*2)/2,sl=slope||0;
   /* slope: the letters step up one pixel every 1/slope pixels, to follow a tilted board */
@@ -198,7 +206,7 @@ function drawStreet(t){
   items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/240)%6:0,SE.x,SE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
-  if(imgOk(STI.gild)){pixText(c,'GILDED',64,76.5,'#3a2210','#f2cf6a',.1);pixText(c,'ANVIL',64.4,81,'#3a2210','#f2cf6a',.1)}
+  if(imgOk(STI.gild))pixTextRot(c,['GILDED','ANVIL'],64.2,80.6,-Math.atan(.1),'#3a2210','#f2cf6a');
   /* sign text + unread-notice marker */
   pixText(c,'MINES',MINESIGN.x-0.75,MINESIGN.b-20,'#2a1a0e','#c9955c');
   c.setTransform(2,0,0,2,0,0);
