@@ -73,10 +73,10 @@ function stepEmber(sp){
 function emberShop(c,t,L2){
   if(SC!=='shop')return;
   if(sess&&!sess.done){E.path=[];E.x=cx(HOME.c);E.y=cy(HOME.r);E.dir=0}
-  stepEmber(1.3);
+  stepEmber(.75);
   const cell=cellOf(E.x,E.y),off=(cell.r<=5)?Math.max(0,Math.min(1,(E.x-118)/10))*14:0;
   const bob=!E.moving&&Math.sin(t/500)>0?0:(E.moving?0:1);
-  L2.push({y:E.y+off,d:()=>{drawChar(c,'smith',E.moving?E.dir:(cell.r<=5&&cell.c>=15?0:E.dir),E.moving?Math.floor(t/110)%6:0,E.x,E.y+off-bob);
+  L2.push({y:E.y+off,d:()=>{drawChar(c,'smith',E.moving?E.dir:(cell.r<=5&&cell.c>=15?0:E.dir),E.moving?Math.floor(t/170)%6:0,E.x,E.y+off-bob);
     if(S.story&&S.story.carryOre){const oi=WKI.ore_copper;if(imgOk(oi))c.drawImage(oi,Math.round(E.x-8),Math.round(E.y+off-40),16,16)}}});
 }
 /* six cobwebs, each its own little job */
@@ -172,7 +172,7 @@ function drawStreet(t){
   const c=OFF.getContext('2d');c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
   const ev=S.phase==='evening'||S.phase==='night';
   /* move Ember */
-  if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>.65){SE.dir=dirOf(dx,dy);SE.x+=dx/d*.65;SE.y+=dy/d*.65}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
+  if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>.45){SE.dir=dirOf(dx,dy);SE.x+=dx/d*.45;SE.y+=dy/d*.45}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
   const want=camFor(CAMLOOK??SE.x);CAMX+=Math.sign(want-CAMX)*Math.min(Math.abs(want-CAMX),CAMLOOK!=null?3:2);
   const cx0=Math.round(CAMX);
   /* sky: flat bands and slow pixel clouds */
@@ -195,7 +195,7 @@ function drawStreet(t){
   const items=PROPS.map(P=>({b:P.b,d:()=>{const i=STI[P.k];if(imgOk(i))drawImg(c,P.k,P.x-i.naturalWidth*PSC/2,P.b-i.naturalHeight*PSC,PSC)}}));
   QUEUE.forEach(([k,x,y],i)=>{const look=Math.floor(t/2600+i*1.7)%5,d=look===1?1:look===3?2:3;items.push({b:y,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-6,y+2,12,2);drawChar(c,k,d,0,x,y)}})});
   streetFolk(t,items,c);
-  items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/200)%6:0,SE.x,SE.y)}});
+  items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/240)%6:0,SE.x,SE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
   if(imgOk(STI.gild)){pixText(c,'GILDED',64,76.5,'#3a2210','#f2cf6a',.1);pixText(c,'ANVIL',64.4,81,'#3a2210','#f2cf6a',.1)}

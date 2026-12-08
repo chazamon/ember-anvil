@@ -64,7 +64,7 @@ function walk(path,then){
   if(!path)return toast('Can’t reach that');trip.walking=true;
   const step=()=>{if(!trip)return;if(!path.length){trip.walking=false;then&&then();return}
     const n=path.shift();if(!pass(n.x,n.y)){trip.walking=false;return}
-    trip.dir=dirOf(n.x-trip.p.x,n.y-trip.p.y);trip.p=n;if(G[n.y][n.x].book){G[n.y][n.x].book=0;trip.walking=false;findJournal();return}if(G[n.y][n.x].t==='ladder'&&!path.length){trip.walking=false;askDown();return}setTimeout(step,300)};
+    trip.dir=dirOf(n.x-trip.p.x,n.y-trip.p.y);trip.p=n;if(G[n.y][n.x].book){G[n.y][n.x].book=0;trip.walking=false;findJournal();return}if(G[n.y][n.x].t==='ladder'&&!path.length){trip.walking=false;askDown();return}setTimeout(step,420)};
   step();
 }
 function act(x,y){
@@ -138,9 +138,9 @@ function drawMine(t){
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)tile(c,G[y][x],x,y);
   for(const m of trip.mobs){if(m.flash>0&&m.flash--%2)continue;const im=SLI[m.type];if(imgOk(im))c.drawImage(im,(Math.floor(t/110+m.x)%8)*48,0,48,48,m.x*16-4,m.y*16+15-SLB[m.type]/2,24,24)}
   if(!trip.vp||trip.vp.f!==trip.floor)trip.vp={x:trip.p.x,y:trip.p.y,f:trip.floor};
-  {const v=trip.vp,dx=trip.p.x-v.x,dy=trip.p.y-v.y,d=Math.hypot(dx,dy),sp=.055;if(d<=sp){v.x=trip.p.x;v.y=trip.p.y}else{v.x+=dx/d*sp;v.y+=dy/d*sp}
+  {const v=trip.vp,dx=trip.p.x-v.x,dy=trip.p.y-v.y,d=Math.hypot(dx,dy),sp=.04;if(d<=sp){v.x=trip.p.x;v.y=trip.p.y}else{v.x+=dx/d*sp;v.y+=dy/d*sp}
    trip.moving=d>sp}
-  drawChar(c,'smith',trip.dir||0,trip.moving||trip.walking?Math.floor(t/110)%6:0,trip.vp.x*16+8,trip.vp.y*16+15);
+  drawChar(c,'smith',trip.dir||0,trip.moving||trip.walking?Math.floor(t/170)%6:0,trip.vp.x*16+8,trip.vp.y*16+15);
   const px=trip.vp.x*16+8,py=trip.vp.y*16+6;
   /* torchlight in hard steps, no smooth gradient */
   for(const [r,a] of [[44,.18],[64,.2],[86,.22],[110,.2]]){c.fillStyle=`rgba(8,5,3,${a})`;c.beginPath();c.rect(-4,-4,152,184);c.arc(px,py,r,0,Math.PI*2,true);c.fill('evenodd')}

@@ -125,7 +125,7 @@ function drawWork(t){
   c.fillStyle='#3a3530';c.fillRect(6,48,1.5,WFLOOR-48);c.fillRect(RW-7.5,48,1.5,WFLOOR-48);c.fillRect(6,WFLOOR-1.5,RW-12,1.5);
   /* move Ember */
   if(WE.tx!=null){const dx=WE.tx-WE.x,dy=WE.ty-WE.y,d=Math.hypot(dx,dy);WE.moving=d>1;
-    if(d>1.3){WE.dir=dirOf(dx,dy);WE.x+=dx/d*1.3;WE.y+=dy/d*1.3}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
+    if(d>.75){WE.dir=dirOf(dx,dy);WE.x+=dx/d*.75;WE.y+=dy/d*.75}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
   /* warm light on the floor in front of the furnace: two hard-edged bands, gently breathing */
   const fk=furnFlick(t),busyF=S.furnace&&!furnDone();
   if(S.lit){const F0=WK.furnace,a=(busyF?.11:.06)+fk*.04;c.fillStyle='#ffb04a';
@@ -138,7 +138,7 @@ function drawWork(t){
   for(const d of WDEC)items.push({b:d.lamp?0:d.b,d:()=>wImg(c,d.k,{x:d.x,b:d.b,s:.5})});
   items.push({b:LADDER.b-30,d:()=>{if(imgOk(LDI))c.drawImage(LDI,LADDER.x-6,LADDER.b-62,12,62)}});
   items.push({b:WE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(WE.x-6,WE.y+2,12,2);
-    drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/110)%6:0,WE.x,WE.y);
+    drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/170)%6:0,WE.x,WE.y);
     if(WE.carry){const m=Object.keys(WE.carry)[0],i=WKI['ore_'+m];if(imgOk(i))c.drawImage(i,Math.round(WE.x-8),Math.round(WE.y-40+(WE.moving?Math.floor(t/110)%2:0)),16,16)}}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* furnace state: flickering coals while busy, progress pips, a hot bar when done */
