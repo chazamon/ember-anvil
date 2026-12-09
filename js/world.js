@@ -160,7 +160,7 @@ function goMines(){
   if(S.mined)return say([{who:S.name,t:"I've been down once today. My arms have filed a complaint."}]);
   if(S.phase!=='morning')return say([{who:S.name,t:"The mines are a morning job. They'll keep till tomorrow."}]);
   busy=true;streetWalk(624,100,()=>{$('fade').classList.add('on');
-    setTimeout(()=>{busy=false;SE.y=146;show('mine');enterMine();setTimeout(()=>$('fade').classList.remove('on'),80)},380)});
+    setTimeout(()=>{busy=false;SE.y=146;show('mine');rMine();setTimeout(()=>$('fade').classList.remove('on'),80)},380)});
 }
 function streetTap(X,Y){
   X+=CAMX;

@@ -1,7 +1,8 @@
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=n=>Math.floor(Math.random()*n);
 const wpick=l=>{let t=l.reduce((s,x)=>s+x[1],0),r=Math.random()*t;for(const [k,w] of l){if((r-=w)<0)return k}return l[0][0]};
-const KEY='ember-anvil-v1', COLS=9, ROWS=11, DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+let COLS=9, ROWS=11;   /* the current cave's size: set per trip */
+const KEY='ember-anvil-v1', DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const TYPES=['knight','rogue','mage','hunter'];
 const REGS={knight:'Bram',rogue:'Wren',mage:'Isolde',hunter:'Pip'};
 const WIN={knight:'held the bridge against an ogre',rogue:'slipped past the vault guards',mage:'won a duel at the tower',hunter:'brought down the marsh wyrm'};

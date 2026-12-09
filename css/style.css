@@ -236,3 +236,10 @@ body.talking .cog{display:flex;align-items:center;justify-content:center}
 #recipes .it.later{opacity:.55}
 #recipes .ribbon{position:absolute;top:-10px;left:10px;padding:1px 8px;background:#e0a82e;color:#3a2210;font:700 12px "Pixelify Sans",monospace;border:2px solid #3a2210}
 .slot .tk{display:block;width:100%;font-size:11px;color:#9a7a52;margin-bottom:4px}
+
+/* v1.25 cave picker */
+.caves{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cavebtn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;gap:2px}
+.cavebtn b{font-family:"Pixelify Sans",monospace;font-size:17px}
+.cavebtn small{font-size:13px;opacity:.85}
+.cavebtn.locked{opacity:.5}
