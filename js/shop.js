@@ -135,9 +135,9 @@ const BRAM_SRC='assets/portraits/knight.png';
 const ldI=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>{const i=new Image();i.src=v;return[k,i]}));const CHI=ldI(CH_SRC),SLI=ldI(SL_SRC),OBI=ldI(OB_SRC);
 const FOLKS=['farmer','farmer2','farmer3','oldwoman','oldwoman2','oldwoman3','kid','kid2','kid3','guard','guard2','guard3','merchant','merchant2','merchant3'];
 const PX64={...Object.fromEntries(FOLKS.map(k=>[k,`assets/characters/${k}.png`])),smith:'assets/characters/smith.png',knight:'assets/characters/knight.png',rogue:'assets/characters/rogue.png',mage:'assets/characters/mage.png',hunter:'assets/characters/hunter.png',...Object.fromEntries(['knight','rogue','mage','hunter'].flatMap(t=>[2,3].map(n=>[t+n,`assets/characters/${t}${n}.png`])))};const PXI=ldI(PX64);
-const FOOT={farmer:64,farmer2:64,farmer3:64,guard:64,guard2:64,guard3:64,hunter:56,kid:63,kid2:63,kid3:63,knight:60,mage:58,merchant:64,merchant2:64,merchant3:64,oldwoman:62,oldwoman2:62,oldwoman3:62,rogue:58,smith:58,knight2:60,knight3:60,rogue2:58,rogue3:58,mage2:58,mage3:58,hunter2:56,hunter3:56};
+const FOOT={farmer:64,farmer2:64,farmer3:64,guard:64,guard2:64,guard3:64,hunter:56,kid:63,kid2:63,kid3:63,knight:60,mage:58,merchant:64,merchant2:64,merchant3:64,oldwoman:62,oldwoman2:62,oldwoman3:62,rogue:58,smith:57,knight2:60,knight3:60,rogue2:58,rogue3:58,mage2:58,mage3:58,hunter2:56,hunter3:56};
 // ground shadow sits right under the feet (feet overlap its top row), so nobody looks like they float
-function cShad(c,k,x,y,a){const fy=Math.round(y-28.5+(FOOT[k]||64)/2);c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(Math.round(x)-5,fy-2,10,2);c.fillRect(Math.round(x)-3,fy,6,1)}
+function cShad(c,k,x,y,a){const fb=Math.round(y-28.5)+(FOOT[k]||64)/2,X=Math.round(x);c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(X-5,fb-2,10,2);c.fillRect(X-4,fb,8,.5)}
 function drawChar(c,k,dir,f,x,y){if(k==='smith'&&(dir===1||dir===2)&&!f)f=1;const p=PXI[k];if(imgOk(p)){c.drawImage(p,f*64,dir*64,64,64,Math.round(x)-16,Math.round(y-28.5),32,32);return}const i=CHI[k];if(imgOk(i))c.drawImage(i,f*28,dir*40,28,40,Math.round(x-14),Math.round(y-35),28,40)}
 const dirOf=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
 const SLB={slime: 42, bat: 42, golem: 42};
