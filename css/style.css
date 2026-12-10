@@ -243,3 +243,9 @@ body.talking .cog{display:flex;align-items:center;justify-content:center}
 .cavebtn b{font-family:"Pixelify Sans",monospace;font-size:17px}
 .cavebtn small{font-size:13px;opacity:.85}
 .cavebtn.locked{opacity:.5}
+
+/* set prices on the Stock page */
+.pset{display:flex;align-items:center;gap:6px}.pset button{width:36px;min-height:36px;padding:0;font-size:20px;line-height:1}.pset b{min-width:52px;text-align:center;font:700 16px "Pixelify Sans",monospace;color:#3a2210}
+/* night review panel */
+.reviews{margin-top:8px;max-height:150px;overflow-y:auto;border-top:2px dashed #c49a5c;padding-top:6px}
+.rvh{font-size:12px;color:#9a7a52;margin:0 0 4px}.rv{font-size:14px;margin:0 0 4px;line-height:1.3}

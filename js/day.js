@@ -44,6 +44,9 @@ function readPaper(){
 
 /* the night summary */
 function summaryHtml(){
-  const m=(sess.missed||[]).length;
-  return`<div class="brow"><div class="bt"><p class="lead">Closed for the night</p><p class="sub">Sold ${sess.sold||0} · earned ${sess.earned}g${m?` · ${m} left with nothing`:''}</p></div><button class="big pulse" id="sleep">Go up to bed</button></div>`;
+  const m=(sess.missed||[]).length,rv=sess.reviews||[];
+  /* the customer review panel: what people said today, so you can adjust prices for tomorrow */
+  const col={bargain:'var(--ok)',fair:'#7a5a3a',steep:'var(--gold)',no:'var(--bad)',none:'#9a7a52'};
+  const list=rv.length?`<div class="reviews"><p class="rvh">What customers said today</p>${rv.map(r=>`<p class="rv"><b>${r.who}:</b> <span style="color:${col[r.kind]}">"${r.line}"</span></p>`).join('')}</div>`:'';
+  return`<div class="brow"><div class="bt"><p class="lead">Closed for the night</p><p class="sub">Sold ${sess.sold||0} · earned ${sess.earned}g${m?` · ${m} left with nothing`:''}</p></div><button class="big pulse" id="sleep">Go up to bed</button></div>${list}`;
 }

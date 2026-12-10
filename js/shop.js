@@ -46,22 +46,14 @@ function rCounter(){
     c.innerHTML=bar(k.label,k.carry?'Bringing something to the counter...':'Having a look around...','',`<div class="bbtns"><button id="early">Close early</button></div>`);
     $('early').onclick=()=>{sess.done=true;setPhase('night');rCounter()};return;
   }
-  if(sess.phase==='haggle'){
-    const lo=Math.round(k.v*.5),hi=Math.round(k.v*2.2),line=k.reg?PLINE[k.type](R[k.item.r].n.toLowerCase()):`${k.m?'Wants':'Is eyeing'} your ${iname(k.item).toLowerCase()}.`;
-    const pic=k.reg?`<img id="pimg" src="${MOUTH[k.type]?MOUTH[k.type][1]:(k.type==='knight'?BRAM_SRC:PORT_SRC[k.type])}" alt="${REGS[k.type]}">`:'';
-    c.innerHTML=`<div class="por">${pic}<div class="bt"><p class="lead">${k.label}</p><p class="sub" id="pline">${k.talked?line:''}</p></div></div><p class="sub">${R[k.item.r].n}, worth about ${k.v}g</p><div class="mood" id="mood"></div><div class="stepper"><button id="pdn" aria-label="Lower price">−</button><b><span id="pv">${k.price||k.v}</span>g</b><button id="pup" aria-label="Raise price">+</button></div><div class="bbtns"><button class="big" id="sell">Ask <span id="pv2">${k.price||k.v}</span>g</button><button id="away">No sale</button></div>`;
-    const st=Math.max(1,Math.round(k.v*.05));k.price=k.price||k.v;
-    const p={get value(){return k.price}},upd=()=>{const v=k.price,r=v/k.willing;$('pv').textContent=v;$('pv2').textContent=v;$('pdn').disabled=v<=lo;$('pup').disabled=v>=hi;const m=$('mood');m.textContent=r<=.8?'Their eyes light up.':r<=1?'They nod slowly.':r<=1.15?'They frown. "Bit steep..."':'They scoff.';m.style.color=r<=1?'var(--ok)':r<=1.15?'var(--gold)':'var(--bad)'};
-    $('pdn').onclick=()=>{k.price=Math.max(lo,k.price-st);upd()};$('pup').onclick=()=>{k.price=Math.min(hi,k.price+st);upd()};upd();
-    if(!k.talked){k.talked=1;talk(k.reg?k.type:'none',line)}$('sell').onclick=()=>ask(+p.value);$('away').onclick=()=>{react('cross');sess.phase='result';sess.msg='You shake your head. They wander off.';rCounter()};
-  }else if(sess.phase==='counter'){
-    c.innerHTML=bar(k.label,`"Too rich for me. ${sess.offer}g, and that's my final offer."`,'',`<div class="bbtns"><button class="big" id="acc">Take ${sess.offer}g</button><button id="ref">Refuse</button></div>`);
-    $('acc').onclick=()=>sale(sess.offer);$('ref').onclick=()=>{react('cross');sess.phase='result';sess.msg='They shrug and leave.';rCounter()};
-  }else{
-    const more=sess.left>1&&S.shelves.some(Boolean)&&S.clock<CLOSE_AT;
-    c.innerHTML=bar(k.label,sess.msg,`<button class="big" id="next">${more?'Next':S.clock>=CLOSE_AT?'Close up':'Close up'}</button>`,more?'<div class="bbtns"><button id="early">Close early</button></div>':'');
-    $('next').onclick=nextCust;if(more)$('early').onclick=()=>{sess.done=true;setPhase('night');rCounter()};
+  if(sess.phase==='pay'){
+    c.innerHTML=bar(k.label,`Paying ${k.price}g for your ${iname(k.item).toLowerCase()}...`,'',`<div class="bbtns"><button id="early">Close early</button></div>`);
+    $('early').onclick=()=>{sess.done=true;setPhase('night');rCounter()};return;
   }
+  /* result: customers keep coming on their own; you can still close early */
+  const more=sess.left>1&&S.shelves.some(Boolean)&&S.clock<CLOSE_AT;
+  c.innerHTML=bar(k.label,sess.msg,'',more?'<div class="bbtns"><button id="early">Close early</button></div>':'');
+  if(more)$('early').onclick=()=>{sess.done=true;setPhase('night');rCounter()};
 }
 /* names to fit each sprite: the warrior looks are bearded men, the mage looks are young women, rogue and hunter could be anyone */
 const WNAMES={knight:['Tomas','Garrick','Osric','Aldric','Brom','Halvar','Dunstan','Ewan'],mage:['Edda','Mira','Lena','Hilde','Tilda','Nessa','Yara','Elspeth'],rogue:['Kit','Rowan','Fenn','Ash','Robin','Sable','Quinn','Lark'],hunter:['Kit','Rowan','Fenn','Corin','Robin','Wren','Lark','Ash']};
@@ -85,6 +77,17 @@ function makeCust(){
   return{type,reg,label,spr,slot:pick.i,item:pick.it,v,m,willing:Math.round(v*rnd(.95,1.3)*(m?1.1:.8)*priceMult()*paperMult(pick.it.r)*(reg?1.1:1))};
 }
 let LASTPOS=null,REACT=null;
+/* a little 14px pixel face for how a price lands: bargain (grin), fair (smile), steep (wince), no (frown) */
+function moodFace(c,x,y,m){const P=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(x+a,y+b,w,h)};
+  const fill={bargain:'#9fd36b',fair:'#f2d27a',steep:'#f0a85a',no:'#e0705a'}[m]||'#f2d27a',ink='#3a2519';
+  P(4,0,6,1,ink);P(2,1,2,1,ink);P(10,1,2,1,ink);P(1,2,1,2,ink);P(12,2,1,2,ink);P(0,4,1,6,ink);P(13,4,1,6,ink);P(1,10,1,2,ink);P(12,10,1,2,ink);P(2,12,2,1,ink);P(10,12,2,1,ink);P(4,13,6,1,ink);
+  P(4,1,6,12,fill);P(2,2,10,10,fill);P(1,4,12,6,fill);
+  if(m==='no'){P(3,4,3,1,ink);P(8,4,3,1,ink)}
+  P(4,5,2,2,ink);P(8,5,2,2,ink);
+  if(m==='bargain'){P(3,8,8,1,ink);P(4,9,6,2,'#fff');P(4,9,1,2,ink);P(9,9,1,2,ink);P(4,11,6,1,ink)}
+  else if(m==='fair'){P(4,9,1,1,ink);P(9,9,1,1,ink);P(5,10,4,1,ink)}
+  else if(m==='steep'){P(4,10,1,1,ink);P(5,9,1,1,ink);P(6,10,2,1,ink);P(8,9,1,1,ink);P(9,10,1,1,ink)}
+  else{P(5,9,4,1,ink);P(4,10,1,1,ink);P(9,10,1,1,ink)}}
 const UII=Object.fromEntries(['bubble','tick','cross','coin'].map(k=>{const i=new Image();i.src=`assets/ui/${k}.png`;return[k,i]}));
 const react=k=>{REACT={k,t:performance.now()};if(k==='cross')sfx('discard')};
 function setCust(){
@@ -100,18 +103,30 @@ function setCust(){
 }
 function openShop(){audio();SC='shop';S.phase='evening';S.clock=OPEN_AT;sess={left:custCount(),earned:0,sold:0,missed:[]};save();setCust();rCounter();hud()}
 function nextCust(){audio();sess.left--;if(sess.left<=0||!S.shelves.some(Boolean)||S.clock>=CLOSE_AT){sess.done=true;setPhase('night')}else setCust();rCounter()}
-function ask(p){
-  const k=sess.cust;
-  if(p<=k.willing)return sale(p);
-  if(p<=k.willing*1.15){sess.phase='counter';sess.offer=k.willing;spend(10)}
-  else{sess.phase='result';sess.msg=k.reg?`${REGS[k.type]} looks insulted and storms out. Reputation down.`:'"Robbery!" They walk out.';if(k.reg)S.rep=Math.max(0,S.rep-1);save();hud()}
-  rCounter();
-}
-function sale(p){
-  react('tick');sfx('chime');sCoins();const k=sess.cust;S.gold+=p;sess.earned+=p;sess.sold=(sess.sold||0)+1;S.shelves[k.slot]=null;
+/* ---- set prices: each piece on display has a price; customers buy it or walk away, nobody haggles ---- */
+const priceOf=it=>it.price||val(it);
+/* how a customer feels about the price, decided when they reach the piece: bargain / fair / steep / no */
+function judge(k){const it=S.shelves[k.slot];if(!it)return'gone';k.price=priceOf(it);const r=k.price/k.willing;
+  return r<=.85?'bargain':r<=1?'fair':(r<=1.12&&Math.random()<.4)?'steep':'no'}
+const an=n=>(/^[aeiou]/i.test(n)?'an ':'a ')+n;
+const RV={
+  bargain:n=>[`Bargain! I'll be back.`,`Can't believe the ${n} was only that much.`,`Cheaper than the Crown, that's for sure.`],
+  fair:n=>[`Fair price for ${an(n)}.`,`Good ${n}, fair price.`,`No complaints.`],
+  steep:n=>[`Bit steep for ${an(n)}, but I needed it.`,`Pricey. Still, it's a good ${n}.`],
+  no:n=>[`Too rich for ${an(n)}. Maybe the Crown has it cheaper.`,`I'm not paying that for ${an(n)}.`,`Lovely ${n}, shame about the price.`],
+  none:t=>[`Nothing here for ${an(t)}.`,`No ${t} gear today? I'll try the Crown.`]};
+function review(k,kind,arg){const ls=RV[kind](arg);(sess.reviews=sess.reviews||[]).push({who:k.label.split(',')[0],line:ls[ri(ls.length)],kind})}
+function sale(){
+  const k=sess.cust,p=k.price;react('tick');sfx('chime');sCoins();S.gold+=p;sess.earned+=p;sess.sold=(sess.sold||0)+1;S.shelves[k.slot]=null;k.paid=true;
   if(k.reg)S.regs[k.type]={away:true,item:k.item};
   sess.phase='result';
-  sess.msg=(k.reg?`${REGS[k.type]} pays ${p}g and heads off on a quest with it. Find out how it went tomorrow.`:`Sold for ${p}g.`)+(p<k.willing*.8?' They look thrilled. You could have charged more.':'');
+  sess.msg=k.reg?`${REGS[k.type]} pays ${p}g and heads off on a quest with it. Find out how it went tomorrow.`:`Bought your ${iname(k.item).toLowerCase()} for ${p}g.`;
+  save();hud();rCounter();
+}
+function walkOut(k){
+  react('cross');sess.phase='result';
+  if(k.reg){S.rep=Math.max(0,S.rep-1);sess.msg=`${REGS[k.type]} frowns at the price tag and leaves. Reputation down.`}
+  else sess.msg=`Looks at the price of your ${iname(k.item).toLowerCase()}, shakes their head and leaves.`;
   save();hud();rCounter();
 }
 function endDay(){sfx('phase');if(S.story&&S.story.watered){S.story.watered=0;S.fx.plant=1}
@@ -263,7 +278,7 @@ function drawShop(t){
       if(k.carry&&!k.paid&&IT[k.item.r])c.drawImage(IT[k.item.r],Math.round(k.pos.x+3),Math.round(k.pos.y-12),10,10)}});
     LASTPOS={x:k.pos.x,y:k.pos.y};
     /* thought bubble: what they're after, once they've reached it */
-    if(!mv&&k.item&&!k.leaving&&sess.phase==='haggle'&&imgOk(UII.bubble)){const bx=Math.round(k.pos.x-12),by=Math.round(k.pos.y-58+Math.sin(t/300));L2.push({y:999,d:()=>{c.drawImage(UII.bubble,bx,by,24,24);c.drawImage(IT[k.item.r],bx+4,by+3,16,16)}})}
+    if(!mv&&k.mood&&!k.leaving&&imgOk(UII.bubble)){const bx=Math.round(k.pos.x-12),by=Math.round(k.pos.y-58+Math.sin(t/300));L2.push({y:999,d:()=>{c.drawImage(UII.bubble,bx,by,24,24);moodFace(c,bx+5,by+4,k.mood)}})}
   }
   L2.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   /* reaction pop-up after a sale or a walk-out */
@@ -273,16 +288,19 @@ function drawShop(t){
 
 /* a customer reached the end of their walk: look at a table, carry to the counter, or leave */
 function custArrive(k,t){
-  if(k.leaving){k.gone=true;return}
+  if(k.leaving){if(!k.gone){k.gone=true;setTimeout(()=>{if(sess&&!sess.done&&sess.cust===k)nextCust()},700)}return}
   if(sess.phase==='result'||sess.done){k.leaving=true;k.path=[...(gpath(solidGrid(S.layout),[[DOOR.c,DOOR.r]],cellAtP(k.pos))||[]),[DOOR.c,DOOR.r]];return}
-  if(sess.phase!=='browse')return;
+  if(sess.phase!=='browse'&&sess.phase!=='pay')return;
   if(k.cur===undefined){k.cur=null}
-  if(k.cur&&!k.wait){k.wait=t+(k.cur.counter?0:1400);k.face=3}
+  if(k.cur&&!k.wait){k.wait=t+(k.cur.counter?900:k.cur.take?1800:1400);k.face=3;if(k.cur.take){k.mood=judge(k);if(k.mood==='gone'){k.mood=null;k.cur.take=false}}}
   if(k.wait&&t<k.wait)return;
-  if(k.cur&&k.cur.take)k.carry=true;
-  if(k.cur&&k.cur.counter){sess.phase='haggle';k.face=3;rCounter();return}
+  if(k.cur&&k.cur.take){const m=k.mood;k.mood=null;
+    if(m==='no'){k.cur=null;k.wait=0;review(k,'no',R[k.item.r].n.toLowerCase());walkOut(k);return}
+    k.carry=true;k.liked=m}
+  if(k.cur&&k.cur.counter&&sess.phase==='browse'){sess.phase='pay';k.face=3;k.wait=t+1200;rCounter();return}
+  if(k.cur&&k.cur.counter&&sess.phase==='pay'){review(k,k.liked||'fair',R[k.item.r].n.toLowerCase());sale();return}
   k.wait=0;const nx=k.stages.shift();
-  if(!nx){sess.phase='result';sess.missed.push(k.type);sess.msg='Has a browse, finds nothing for them, and heads off. Probably to the Iron Crown.';rCounter();return}
+  if(!nx){sess.phase='result';sess.missed.push(k.type);review(k,'none',{knight:'warrior',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type]);sess.msg='Has a browse, finds nothing for them, and heads off. Probably to the Iron Crown.';rCounter();return}
   k.cur=nx;const g=solidGrid(S.layout);
   const goals=nx.counter?COUNTER_CELLS:nx.t>=0?frontCells(S.layout,nx.t):[[DOOR.c,DOOR.r-3]];
   k.path=gpath(g,goals,cellAtP(k.pos))||[];
