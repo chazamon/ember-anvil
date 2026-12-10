@@ -125,7 +125,7 @@ function drawWork(t){
   c.fillStyle='#3a3530';c.fillRect(6,48,1.5,WFLOOR-48);c.fillRect(RW-7.5,48,1.5,WFLOOR-48);c.fillRect(6,WFLOOR-1.5,RW-12,1.5);
   /* move Ember */
   if(WE.tx!=null){const dx=WE.tx-WE.x,dy=WE.ty-WE.y,d=Math.hypot(dx,dy);WE.moving=d>1;
-    if(d>.75){WE.dir=dirOf(dx,dy);WE.x+=dx/d*.75;WE.y+=dy/d*.75}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
+    if(d>.75*FDT){WE.dir=dirOf(dx,dy);WE.x+=dx/d*.75*FDT;WE.y+=dy/d*.75*FDT}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
   /* warm light on the floor in front of the furnace: two hard-edged bands, gently breathing */
   const fk=furnFlick(t),busyF=S.furnace&&!furnDone();
   if(S.lit){const F0=WK.furnace,a=(busyF?.11:.06)+fk*.04;c.fillStyle='#ffb04a';

@@ -72,7 +72,7 @@ function walkTo(tc,tr,then){
   const path=[];let cur=best;while(cur&&!(cur[0]===s.c&&cur[1]===s.r)){path.unshift(cur);cur=prev.get(K(cur[0],cur[1]))}
   E.path=path.map(([c,r])=>({x:cx(c),y:cy(r)}));E.then=then||null;if(!E.path.length&&then){E.then=null;then()}
 }
-function stepEmber(sp){
+function stepEmber(sp){sp*=FDT;
   const w=E.path[0];E.moving=!!w;
   if(!w)return;
   const dx=w.x-E.x,dy=w.y-E.y,d=Math.hypot(dx,dy);if(d>.01)E.dir=dirOf(dx,dy);
@@ -180,7 +180,7 @@ function drawStreet(t){
   const c=OFF.getContext('2d');c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;
   const ev=S.phase==='evening'||S.phase==='night';
   /* move Ember */
-  if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>.45){SE.dir=dirOf(dx,dy);SE.x+=dx/d*.45;SE.y+=dy/d*.45}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
+  if(SE.tx!=null){const dx=SE.tx-SE.x,dy=SE.ty-SE.y,d=Math.hypot(dx,dy);SE.moving=d>1;if(d>.45*FDT){SE.dir=dirOf(dx,dy);SE.x+=dx/d*.45*FDT;SE.y+=dy/d*.45*FDT}else{SE.x=SE.tx;SE.y=SE.ty;SE.tx=null;SE.moving=false;const f=SE.then;SE.then=null;if(f)f()}}
   const want=camFor(CAMLOOK??SE.x);CAMX+=Math.sign(want-CAMX)*Math.min(Math.abs(want-CAMX),CAMLOOK!=null?3:2);
   const cx0=Math.round(CAMX);
   /* sky: flat bands and slow pixel clouds */
@@ -254,7 +254,7 @@ function streetFolk(t,items,c){
     const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);if(d<1)return false;
     /* walk along the road first, then turn up to the door */
     let mx=dx,my=0;if(w.into&&Math.abs(dx)<1.5){mx=0;my=dy}else if(!w.into&&Math.abs(w.y-w.ty)>1&&w.y<140){mx=0;my=dy}
-    const m=Math.hypot(mx,my)||1;w.x+=mx/m*w.sp;w.y+=my/m*w.sp;
+    const m=Math.hypot(mx,my)||1;w.x+=mx/m*w.sp*FDT;w.y+=my/m*w.sp*FDT;
     w.dir=Math.abs(mx)>Math.abs(my)?(mx<0?1:2):(my<0?3:0);
     items.push({b:w.y,d:()=>{cShad(c,w.k,w.x,w.y,.2);drawChar(c,w.k,w.dir,Math.floor(t/120)%6,w.x,w.y)}});
     return true});

@@ -1,5 +1,7 @@
 /* ---------- loop + boot ---------- */
-function loop(t){try{loopBody(t)}catch(e){if(!loop.warned){loop.warned=1;console.error(e)}}requestAnimationFrame(loop)}
+/* FDT: frame-time factor so movement is the same real speed on 60/120/165Hz screens (1 = one 120Hz frame) */
+let FDT=1,FLAST=0;
+function loop(t){FDT=FLAST?Math.min(4,Math.max(0,(t-FLAST)/(1000/120))):1;FLAST=t;try{loopBody(t)}catch(e){if(!loop.warned){loop.warned=1;console.error(e)}}requestAnimationFrame(loop)}
 function loopBody(t){const lk=!!DLG||!S.intro||busy;if(document.body.classList.contains('talking')!==lk)document.body.classList.toggle('talking',lk);if(tab==='shop'||POPS.includes(tab)){drawShop(t);present(t)}if(tab==='mine'&&trip)drawMine(t);if(fg)forgeTick(t);}
 document.querySelectorAll('.dock button').forEach(b=>b.onclick=()=>{audio&&audio();show(tab===b.dataset.t?'shop':b.dataset.t)});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>show('shop'));

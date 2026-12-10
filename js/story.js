@@ -57,7 +57,7 @@ function bramArrive(lines,then){
 function stepBram(){
   const w=BRAM.path[0];if(!w)return false;const gx=cx(w[0]),gy=cy(w[1]),dx=gx-BRAM.x,dy=gy-BRAM.y,d=Math.hypot(dx,dy);
   if(d>.01)BRAM.dir=dirOf(dx,dy);
-  if(d<=.9){BRAM.x=gx;BRAM.y=gy;BRAM.path.shift();if(!BRAM.path.length&&BRAM.done){const f=BRAM.done;BRAM.done=null;f()}}else{BRAM.x+=dx/d*.9;BRAM.y+=dy/d*.9}
+  if(d<=.9*FDT){BRAM.x=gx;BRAM.y=gy;BRAM.path.shift();if(!BRAM.path.length&&BRAM.done){const f=BRAM.done;BRAM.done=null;f()}}else{BRAM.x+=dx/d*.9*FDT;BRAM.y+=dy/d*.9*FDT}
   return true;
 }
 function drawFrontDoor(c){

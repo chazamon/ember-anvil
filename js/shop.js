@@ -256,7 +256,7 @@ function drawShop(t){
   const k=sess&&sess.cust&&!sess.cust.gone&&(!sess.done||sess.cust.leaving)?sess.cust:null;
   if(k&&k.pos){
     let mv=false;const w=k.path[0];
-    if(w){const gx=cx(w[0]),gy=cy(w[1])+(k.leaving&&k.path.length===1?14:0),dx=gx-k.pos.x,dy=gy-k.pos.y,d=Math.hypot(dx,dy);if(d>.01)k.dir=dirOf(dx,dy);if(d<=1){k.pos.x=gx;k.pos.y=gy;k.path.shift()}else{k.pos.x+=dx/d;k.pos.y+=dy/d}mv=true}
+    if(w){const gx=cx(w[0]),gy=cy(w[1])+(k.leaving&&k.path.length===1?14:0),dx=gx-k.pos.x,dy=gy-k.pos.y,d=Math.hypot(dx,dy);if(d>.01)k.dir=dirOf(dx,dy);if(d<=FDT){k.pos.x=gx;k.pos.y=gy;k.path.shift()}else{k.pos.x+=dx/d*FDT;k.pos.y+=dy/d*FDT}mv=true}
     else custArrive(k,t);
     const b=mv?(Math.floor(t/120)%2):(Math.sin(t/400)>0?0:1);
     L2.push({y:k.pos.y+.5,d:()=>{cShad(c,k.spr||k.type,k.pos.x,k.pos.y,.22);drawChar(c,k.spr||k.type,mv?(k.dir||0):(k.face??0),mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y);

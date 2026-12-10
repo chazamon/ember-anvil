@@ -92,7 +92,7 @@ function bfs(s,goal){
 }
 /* walking is time-based (same speed on 60Hz and 120Hz phones) and can be re-aimed mid-walk:
    the path is a queue of tiles; the drawn Ember (trip.vp) glides to the next tile, then the next step is taken */
-const MSPD=3.6; // tiles per second
+const MSPD=3.4; // tiles per second: same pace as walking the street (.45px per 120Hz frame = 54px/s, a tile is 16px)
 function walk(path,then){
   if(!path)return toast('Can’t reach that');trip.path=path;trip.then=then||null;trip.walking=true;
   if(trip.vp&&trip.vp.x===trip.p.x&&trip.vp.y===trip.p.y)mStep();

@@ -24,7 +24,7 @@ function present(t){
   if(vw>=hi-lo)tx=(lo+hi)/2-vw/2;
   else{tx=Math.max(lo,Math.min(hi-vw,camFocus()-vw/2+CAM.pan));if(CAM.dragging)CAM.pan=tx-(camFocus()-vw/2)}
   /* snap when the scene or the screen size changes, glide otherwise */
-  if(CAM.sc!==SC||Math.abs(CAM.vw-vw)>.5)CAM.x=tx;else CAM.x+=(tx-CAM.x)*.12;
+  if(CAM.sc!==SC||Math.abs(CAM.vw-vw)>.5)CAM.x=tx;else CAM.x+=(tx-CAM.x)*(1-Math.pow(.88,FDT));
   Object.assign(CAM,{k,vw,vh,W,H,sc:SC});
   const c=V.getContext('2d');c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;
   c.fillStyle='#120b08';c.fillRect(0,0,W,H);
