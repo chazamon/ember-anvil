@@ -63,19 +63,26 @@ function rCounter(){
     $('next').onclick=nextCust;if(more)$('early').onclick=()=>{sess.done=true;setPhase('night');rCounter()};
   }
 }
+/* names to fit each sprite: the warrior looks are bearded men, the mage looks are young women, rogue and hunter could be anyone */
+const WNAMES={knight:['Tomas','Garrick','Osric','Aldric','Brom','Halvar','Dunstan','Ewan'],mage:['Edda','Mira','Lena','Hilde','Tilda','Nessa','Yara','Elspeth'],rogue:['Kit','Rowan','Fenn','Ash','Robin','Sable','Quinn','Lark'],hunter:['Kit','Rowan','Fenn','Corin','Robin','Wren','Lark','Ash']};
 function makeCust(){
   const w={knight:1,rogue:1,mage:1,hunter:1};const pf=paperFx();if(pf.type)w[pf.type]+=pf.w;
   if(S.fx.rack)w.knight+=1.5;if(S.decor.armor)w.knight+=1.5;if(S.fx.books)w.mage+=1.5;if(S.decor.antlers)w.hunter+=1.5;if(S.decor.curtain)w.rogue+=1.5;
   if(!S.seen.silver)w.mage=.3;
-  let type=wpick(Object.entries(w)),reg=!S.regs[type].away&&Math.random()<.4;
-  const TN={knight:'warrior',rogue:'rogue',mage:'mage',hunter:'hunter'};const label=reg?`${REGS[type]} the ${TN[type]}`:`A wandering ${TN[type]}`;
+  let type=wpick(Object.entries(w));sess.regs=sess.regs||[];
+  /* a regular comes in at most once a day; most customers are passing adventurers with their own looks and names */
+  const reg=!S.regs[type].away&&!sess.regs.includes(type)&&Math.random()<.2;if(reg)sess.regs.push(type);
+  const TN={knight:'warrior',rogue:'rogue',mage:'mage',hunter:'hunter'};let label,spr=type;
+  if(reg)label=`${REGS[type]} the ${TN[type]}`;
+  else if(type==='knight'&&Math.random()<.3){spr='guard'+['','2','3'][ri(3)];label='A town guard'}
+  else{spr=type+(Math.random()<.5?'2':'3');const pool=WNAMES[type].filter(n=>!Object.values(REGS).includes(n)&&n!==sess.lastName);const nm=pool[ri(pool.length)];sess.lastName=nm;label=`${nm}, a passing ${TN[type]}`}
   const stock=S.shelves.map((it,i)=>it&&{it,i}).filter(Boolean);
   const match=stock.filter(s=>R[s.it.r].tag===type).sort((a,b)=>val(b.it)-val(a.it));
   let pick=match[0],m=true;
   if(!pick&&stock.length&&Math.random()<.55){pick=stock[ri(stock.length)];m=false}
-  if(!pick)return{type,reg,label,none:true};
+  if(!pick)return{type,reg,label,spr,none:true};
   const v=val(pick.it);
-  return{type,reg,label,slot:pick.i,item:pick.it,v,m,willing:Math.round(v*rnd(.95,1.3)*(m?1.1:.8)*priceMult()*paperMult(pick.it.r)*(reg?1.1:1))};
+  return{type,reg,label,spr,slot:pick.i,item:pick.it,v,m,willing:Math.round(v*rnd(.95,1.3)*(m?1.1:.8)*priceMult()*paperMult(pick.it.r)*(reg?1.1:1))};
 }
 let LASTPOS=null,REACT=null;
 const UII=Object.fromEntries(['bubble','tick','cross','coin'].map(k=>{const i=new Image();i.src=`assets/ui/${k}.png`;return[k,i]}));
@@ -127,8 +134,8 @@ const PLINE={knight:it=>`"Another ${it}? Lovely. The last one's somewhere inside
 const BRAM_SRC='assets/portraits/knight.png';
 const ldI=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>{const i=new Image();i.src=v;return[k,i]}));const CHI=ldI(CH_SRC),SLI=ldI(SL_SRC),OBI=ldI(OB_SRC);
 const FOLKS=['farmer','farmer2','farmer3','oldwoman','oldwoman2','oldwoman3','kid','kid2','kid3','guard','guard2','guard3','merchant','merchant2','merchant3'];
-const PX64={...Object.fromEntries(FOLKS.map(k=>[k,`assets/characters/${k}.png`])),smith:'assets/characters/smith.png',knight:'assets/characters/knight.png',rogue:'assets/characters/rogue.png',mage:'assets/characters/mage.png',hunter:'assets/characters/hunter.png'};const PXI=ldI(PX64);
-const FOOT={farmer:64,farmer2:64,farmer3:64,guard:64,guard2:64,guard3:64,hunter:56,kid:63,kid2:63,kid3:63,knight:60,mage:58,merchant:64,merchant2:64,merchant3:64,oldwoman:62,oldwoman2:62,oldwoman3:62,rogue:58,smith:58};
+const PX64={...Object.fromEntries(FOLKS.map(k=>[k,`assets/characters/${k}.png`])),smith:'assets/characters/smith.png',knight:'assets/characters/knight.png',rogue:'assets/characters/rogue.png',mage:'assets/characters/mage.png',hunter:'assets/characters/hunter.png',...Object.fromEntries(['knight','rogue','mage','hunter'].flatMap(t=>[2,3].map(n=>[t+n,`assets/characters/${t}${n}.png`])))};const PXI=ldI(PX64);
+const FOOT={farmer:64,farmer2:64,farmer3:64,guard:64,guard2:64,guard3:64,hunter:56,kid:63,kid2:63,kid3:63,knight:60,mage:58,merchant:64,merchant2:64,merchant3:64,oldwoman:62,oldwoman2:62,oldwoman3:62,rogue:58,smith:58,knight2:60,knight3:60,rogue2:58,rogue3:58,mage2:58,mage3:58,hunter2:56,hunter3:56};
 // ground shadow sits right under the feet (feet overlap its top row), so nobody looks like they float
 function cShad(c,k,x,y,a){const fy=Math.round(y-28.5+(FOOT[k]||64)/2);c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(Math.round(x)-5,fy-2,10,2);c.fillRect(Math.round(x)-3,fy,6,1)}
 function drawChar(c,k,dir,f,x,y){if(k==='smith'&&(dir===1||dir===2)&&!f)f=1;const p=PXI[k];if(imgOk(p)){c.drawImage(p,f*64,dir*64,64,64,Math.round(x)-16,Math.round(y-28.5),32,32);return}const i=CHI[k];if(imgOk(i))c.drawImage(i,f*28,dir*40,28,40,Math.round(x-14),Math.round(y-35),28,40)}
@@ -252,7 +259,7 @@ function drawShop(t){
     if(w){const gx=cx(w[0]),gy=cy(w[1])+(k.leaving&&k.path.length===1?14:0),dx=gx-k.pos.x,dy=gy-k.pos.y,d=Math.hypot(dx,dy);if(d>.01)k.dir=dirOf(dx,dy);if(d<=1){k.pos.x=gx;k.pos.y=gy;k.path.shift()}else{k.pos.x+=dx/d;k.pos.y+=dy/d}mv=true}
     else custArrive(k,t);
     const b=mv?(Math.floor(t/120)%2):(Math.sin(t/400)>0?0:1);
-    L2.push({y:k.pos.y+.5,d:()=>{cShad(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],k.pos.x,k.pos.y,.22);drawChar(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],mv?(k.dir||0):(k.face??0),mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y);
+    L2.push({y:k.pos.y+.5,d:()=>{cShad(c,k.spr||k.type,k.pos.x,k.pos.y,.22);drawChar(c,k.spr||k.type,mv?(k.dir||0):(k.face??0),mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y);
       if(k.carry&&!k.paid&&IT[k.item.r])c.drawImage(IT[k.item.r],Math.round(k.pos.x+3),Math.round(k.pos.y-12),10,10)}});
     LASTPOS={x:k.pos.x,y:k.pos.y};
     /* thought bubble: what they're after, once they've reached it */

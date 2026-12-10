@@ -90,26 +90,34 @@ function bfs(s,goal){
     for(const [dx,dy] of DIRS){const x=n.x+dx,y=n.y+dy,k=x+','+y;if(seen.has(k)||!pass(x,y))continue;seen.add(k);q.push([{x,y},[...path,{x,y}]])}}
   return null;
 }
+/* walking is time-based (same speed on 60Hz and 120Hz phones) and can be re-aimed mid-walk:
+   the path is a queue of tiles; the drawn Ember (trip.vp) glides to the next tile, then the next step is taken */
+const MSPD=3.6; // tiles per second
 function walk(path,then){
-  if(!path)return toast('Can’t reach that');trip.walking=true;
-  const step=()=>{if(!trip)return;if(!path.length){trip.walking=false;then&&then();return}
-    const n=path.shift();if(!pass(n.x,n.y)){trip.walking=false;return}
-    trip.dir=dirOf(n.x-trip.p.x,n.y-trip.p.y);trip.p=n;if(G[n.y][n.x].book){G[n.y][n.x].book=0;trip.walking=false;findJournal();return}if(G[n.y][n.x].t==='ladder'&&!path.length){trip.walking=false;askDown();return}setTimeout(step,420)};
-  step();
+  if(!path)return toast('Can’t reach that');trip.path=path;trip.then=then||null;trip.walking=true;
+  if(trip.vp&&trip.vp.x===trip.p.x&&trip.vp.y===trip.p.y)mStep();
+}
+function mStep(){
+  const path=trip.path||[];if(!path.length){trip.walking=false;const f=trip.then;trip.then=null;f&&f();return}
+  const n=path.shift();if(!pass(n.x,n.y)){trip.walking=false;trip.path=[];trip.then=null;return}
+  trip.dir=dirOf(n.x-trip.p.x,n.y-trip.p.y);trip.p=n;
+  if(G[n.y][n.x].book){G[n.y][n.x].book=0;trip.walking=false;trip.path=[];trip.then=null;findJournal();return}
+  if(G[n.y][n.x].t==='ladder'&&!path.length){trip.walking=false;trip.then=null;askDown();return}
 }
 function act(x,y){
   const p=trip.p,t=G[y]&&G[y][x];if(!t||t.t==='wall')return;
-  const adj=Math.abs(p.x-x)+Math.abs(p.y-y)===1,m=mobAt(x,y);
-  if(m){adj?attack(m):walk(bfs(p,(a,b)=>Math.abs(a-x)+Math.abs(b-y)===1));return}
-  if(t.t==='rock'){adj?hit(x,y):walk(bfs(p,(a,b)=>Math.abs(a-x)+Math.abs(b-y)===1),()=>hit(x,y));return}
-  if(x===p.x&&y===p.y)return;
+  const adj=Math.abs(p.x-x)+Math.abs(p.y-y)===1,m=mobAt(x,y),w=trip.walking;
+  const near=(a,b)=>Math.abs(a-x)+Math.abs(b-y)===1;
+  if(m){adj?(w?walk([],()=>attack(m)):attack(m)):walk(bfs(p,near),()=>{const mm=mobAt(x,y);if(mm&&Math.abs(trip.p.x-x)+Math.abs(trip.p.y-y)===1)attack(mm)});return}
+  if(t.t==='rock'){adj?(w?walk([],()=>hit(x,y)):hit(x,y)):walk(bfs(p,near),()=>hit(x,y));return}
+  if(x===p.x&&y===p.y){if(w){trip.path=[];trip.then=null}return}
   walk(bfs(p,(a,b)=>a===x&&b===y));
 }
-$('minec').addEventListener('pointerdown',e=>{if(!trip||trip.walking||trip.out)return;const V=e.currentTarget,r=V.getBoundingClientRect();
+$('minec').addEventListener('pointerdown',e=>{if(!trip||trip.out)return;const V=e.currentTarget,r=V.getBoundingClientRect();
   const k=Math.min(r.width/V.width,r.height/V.height),ox=(r.width-V.width*k)/2,oy=(r.height-V.height*k)/2;
   const cm=trip.cam||{x:0,y:0},x=Math.floor(((e.clientX-r.left-ox)/(V.width*k)*144+cm.x)/16),y=Math.floor(((e.clientY-r.top-oy)/(V.height*k)*176+cm.y)/16);
   if(x<0||y<0||x>=COLS||y>=ROWS)return;act(x,y)});
-function descend(){trip.floor++;trip.seed=Math.random()*1e9|0;genFloor();toast(`Floor ${trip.floor}`);mHud()}
+function descend(){trip.path=[];trip.then=null;trip.walking=false;trip.floor++;trip.seed=Math.random()*1e9|0;genFloor();toast(`Floor ${trip.floor}`);mHud()}
 function endTrip(msg){for(const k in trip.haul)S.inv[k]+=trip.haul[k];const haul={...trip.haul};const firstIron=haul.iron>0&&!S.seen.iron;for(const k in haul)if(haul[k]>0)S.seen[k]=true;if(firstIron)S.story.ironLine=1;S.last={msg,haul};trip=null;if(S.phase==='morning')S.phase='afternoon';save();mineSummary(haul,msg)}
 function faint(){if(!trip)return;for(const k in trip.haul)trip.haul[k]=Math.floor(trip.haul[k]/2);endTrip('You blacked out and woke at the entrance, half your haul gone.')}
 $('climb').onclick=()=>{if(!trip||trip.out)return;const go=()=>endTrip(`You climbed out from floor ${trip.floor}.`);
@@ -170,8 +178,9 @@ function drawMine(t){
   for(let y=Math.max(0,Math.floor(camY/16)-1);y<Math.min(ROWS,Math.ceil((camY+176)/16)+1);y++)for(let x=Math.max(0,Math.floor(camX/16)-1);x<Math.min(COLS,Math.ceil((camX+144)/16)+1);x++)tile(c,G[y][x],x,y);
   for(const m of trip.mobs){if(m.flash>0&&m.flash--%2)continue;const im=SLI[m.type];if(imgOk(im))c.drawImage(im,(Math.floor(t/110+m.x)%8)*48,0,48,48,m.x*16-4,m.y*16+15-SLB[m.type]/2,24,24)}
   if(!trip.vp||trip.vp.f!==trip.floor)trip.vp={x:trip.p.x,y:trip.p.y,f:trip.floor};
-  {const v=trip.vp,dx=trip.p.x-v.x,dy=trip.p.y-v.y,d=Math.hypot(dx,dy),sp=.04;if(d<=sp){v.x=trip.p.x;v.y=trip.p.y}else{v.x+=dx/d*sp;v.y+=dy/d*sp}
-   trip.moving=d>sp}
+  {const v=trip.vp,dt=Math.min(.05,Math.max(0,(t-(trip.lt||t))/1000));trip.lt=t;let left=MSPD*dt;
+   for(let i=0;i<4&&left>0;i++){const dx=trip.p.x-v.x,dy=trip.p.y-v.y,d=Math.hypot(dx,dy);if(d<=left){v.x=trip.p.x;v.y=trip.p.y;left-=d;if(trip.walking&&!(trip.out))mStep();if(!trip||trip.vp!==v||(trip.p.x===v.x&&trip.p.y===v.y))break}else{v.x+=dx/d*left;v.y+=dy/d*left;left=0}}
+   if(!trip)return;trip.moving=!(trip.p.x===v.x&&trip.p.y===v.y)}
   cShad(c,'smith',trip.vp.x*16+8,trip.vp.y*16+15,.25);drawChar(c,'smith',trip.dir||0,trip.moving||trip.walking?Math.floor(t/170)%6:0,trip.vp.x*16+8,trip.vp.y*16+15);
   const px=trip.vp.x*16+8,py=trip.vp.y*16+6;
   /* torchlight in hard steps, no smooth gradient */
