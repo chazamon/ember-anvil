@@ -128,6 +128,9 @@ const BRAM_SRC='assets/portraits/knight.png';
 const ldI=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>{const i=new Image();i.src=v;return[k,i]}));const CHI=ldI(CH_SRC),SLI=ldI(SL_SRC),OBI=ldI(OB_SRC);
 const FOLKS=['farmer','farmer2','farmer3','oldwoman','oldwoman2','oldwoman3','kid','kid2','kid3','guard','guard2','guard3','merchant','merchant2','merchant3'];
 const PX64={...Object.fromEntries(FOLKS.map(k=>[k,`assets/characters/${k}.png`])),smith:'assets/characters/smith.png',knight:'assets/characters/knight.png',rogue:'assets/characters/rogue.png',mage:'assets/characters/mage.png',hunter:'assets/characters/hunter.png'};const PXI=ldI(PX64);
+const FOOT={farmer:64,farmer2:64,farmer3:64,guard:64,guard2:64,guard3:64,hunter:56,kid:63,kid2:63,kid3:63,knight:60,mage:58,merchant:64,merchant2:64,merchant3:64,oldwoman:62,oldwoman2:62,oldwoman3:62,rogue:58,smith:58};
+// ground shadow sits right under the feet (feet overlap its top row), so nobody looks like they float
+function cShad(c,k,x,y,a){const fy=Math.round(y-28.5+(FOOT[k]||64)/2);c.fillStyle=`rgba(0,0,0,${a})`;c.fillRect(Math.round(x)-5,fy-2,10,2);c.fillRect(Math.round(x)-3,fy,6,1)}
 function drawChar(c,k,dir,f,x,y){if(k==='smith'&&(dir===1||dir===2)&&!f)f=1;const p=PXI[k];if(imgOk(p)){c.drawImage(p,f*64,dir*64,64,64,Math.round(x)-16,Math.round(y-28.5),32,32);return}const i=CHI[k];if(imgOk(i))c.drawImage(i,f*28,dir*40,28,40,Math.round(x-14),Math.round(y-35),28,40)}
 const dirOf=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);
 const SLB={slime: 42, bat: 42, golem: 42};
@@ -242,14 +245,14 @@ function drawShop(t){
   for(const id of active()){if(FURN[id].flat)continue;const p=L[id],x=FX+p.c*CS,y=FY+p.r*CS;const F=FURN[id];L2.push({y:y+dimOf(id).h*CS,d:()=>{if(F.img){const i=OBI[id];shad(c,x,y+F.h*CS-3,F.w*CS-2);c.drawImage(i,Math.round(x+(F.w*CS-i.width)/2),y+F.h*CS-i.height)}else if(id[0]==='t')DRAW.t(c,x,y,+id[1]);else DRAW[id](c,x,y)}})}
   L2.push({y:130,d:()=>{shad(c,128,125,70);const ci=fimg('counter');if(ci)c.drawImage(ci,128,105,70,21);else c.drawImage(A.counter,128,100,70,26);const av=WKI.anvil;if(imgOk(av))c.drawImage(av,136,105-av.naturalHeight*.35,av.naturalWidth*.35,av.naturalHeight*.35)}});
   emberShop(c,t,L2);
-  if(BRAM.on){const mv=stepBram();L2.push({y:BRAM.y+.5,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(BRAM.x-6,BRAM.y+2,12,2);drawChar(c,'knight',mv?BRAM.dir:BRAM.dir,mv?Math.floor(t/110)%6:0,BRAM.x,BRAM.y)}})}
+  if(BRAM.on){const mv=stepBram();L2.push({y:BRAM.y+.5,d:()=>{cShad(c,'knight',BRAM.x,BRAM.y,.22);drawChar(c,'knight',mv?BRAM.dir:BRAM.dir,mv?Math.floor(t/110)%6:0,BRAM.x,BRAM.y)}})}
   const k=sess&&sess.cust&&!sess.cust.gone&&(!sess.done||sess.cust.leaving)?sess.cust:null;
   if(k&&k.pos){
     let mv=false;const w=k.path[0];
     if(w){const gx=cx(w[0]),gy=cy(w[1])+(k.leaving&&k.path.length===1?14:0),dx=gx-k.pos.x,dy=gy-k.pos.y,d=Math.hypot(dx,dy);if(d>.01)k.dir=dirOf(dx,dy);if(d<=1){k.pos.x=gx;k.pos.y=gy;k.path.shift()}else{k.pos.x+=dx/d;k.pos.y+=dy/d}mv=true}
     else custArrive(k,t);
     const b=mv?(Math.floor(t/120)%2):(Math.sin(t/400)>0?0:1);
-    L2.push({y:k.pos.y+.5,d:()=>{drawChar(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],mv?(k.dir||0):(k.face??0),mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y);
+    L2.push({y:k.pos.y+.5,d:()=>{cShad(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],k.pos.x,k.pos.y,.22);drawChar(c,{knight:'knight',rogue:'rogue',mage:'mage',hunter:'hunter'}[k.type],mv?(k.dir||0):(k.face??0),mv?Math.floor(t/110)%6:0,k.pos.x,k.pos.y);
       if(k.carry&&!k.paid&&IT[k.item.r])c.drawImage(IT[k.item.r],Math.round(k.pos.x+3),Math.round(k.pos.y-12),10,10)}});
     LASTPOS={x:k.pos.x,y:k.pos.y};
     /* thought bubble: what they're after, once they've reached it */

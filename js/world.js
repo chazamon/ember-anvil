@@ -84,7 +84,7 @@ function emberShop(c,t,L2){
   stepEmber(.75);
   const cell=cellOf(E.x,E.y),off=(cell.r<=5)?Math.max(0,Math.min(1,(E.x-118)/10))*14:0;
   const bob=!E.moving&&Math.sin(t/500)>0?0:(E.moving?0:1);
-  L2.push({y:E.y+off,d:()=>{drawChar(c,'smith',E.moving?E.dir:(cell.r<=5&&cell.c>=15?0:E.dir),E.moving?Math.floor(t/170)%6:0,E.x,E.y+off-bob);
+  L2.push({y:E.y+off,d:()=>{cShad(c,'smith',E.x,E.y+off,.25);drawChar(c,'smith',E.moving?E.dir:(cell.r<=5&&cell.c>=15?0:E.dir),E.moving?Math.floor(t/170)%6:0,E.x,E.y+off-bob);
     if(S.story&&S.story.carryOre){const oi=WKI.ore_copper;if(imgOk(oi))c.drawImage(oi,Math.round(E.x-8),Math.round(E.y+off-40),16,16)}}});
 }
 /* six cobwebs, each its own little job */
@@ -201,9 +201,9 @@ function drawStreet(t){
   for(const B of BLD){const i=STI[B.k];if(!imgOk(i))continue;drawImg(c,B.k,B.x,B.b-i.naturalHeight*BSC,BSC,B.flip)}
   /* depth-sorted props, queue and Ember */
   const items=PROPS.map(P=>({b:P.b,d:()=>{const i=STI[P.k];if(imgOk(i))drawImg(c,P.k,P.x-i.naturalWidth*PSC/2,P.b-i.naturalHeight*PSC,PSC)}}));
-  QUEUE.forEach(([k,x,y],i)=>{const look=Math.floor(t/2600+i*1.7)%5,d=look===1?1:look===3?2:3;items.push({b:y,d:()=>{c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x-6,y+2,12,2);drawChar(c,k,d,0,x,y)}})});
+  QUEUE.forEach(([k,x,y],i)=>{const look=Math.floor(t/2600+i*1.7)%5,d=look===1?1:look===3?2:3;items.push({b:y,d:()=>{cShad(c,k,x,y,.22);drawChar(c,k,d,0,x,y)}})});
   streetFolk(t,items,c);
-  items.push({b:SE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(SE.x-6,SE.y+2,12,2);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/240)%6:0,SE.x,SE.y)}});
+  items.push({b:SE.y,d:()=>{cShad(c,'smith',SE.x,SE.y,.25);drawChar(c,'smith',SE.dir,SE.moving?Math.floor(t/240)%6:0,SE.x,SE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* our tarnished shop sign */
   /* the shop name as a normal text box, then turned to sit on the tilted board */
@@ -256,6 +256,6 @@ function streetFolk(t,items,c){
     let mx=dx,my=0;if(w.into&&Math.abs(dx)<1.5){mx=0;my=dy}else if(!w.into&&Math.abs(w.y-w.ty)>1&&w.y<140){mx=0;my=dy}
     const m=Math.hypot(mx,my)||1;w.x+=mx/m*w.sp;w.y+=my/m*w.sp;
     w.dir=Math.abs(mx)>Math.abs(my)?(mx<0?1:2):(my<0?3:0);
-    items.push({b:w.y,d:()=>{c.fillStyle='rgba(0,0,0,.2)';c.fillRect(w.x-6,w.y+2,12,2);drawChar(c,w.k,w.dir,Math.floor(t/120)%6,w.x,w.y)}});
+    items.push({b:w.y,d:()=>{cShad(c,w.k,w.x,w.y,.2);drawChar(c,w.k,w.dir,Math.floor(t/120)%6,w.x,w.y)}});
     return true});
 }

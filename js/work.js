@@ -137,7 +137,7 @@ function drawWork(t){
     c.fillRect(d.x-9,d.b-14,18,16);c.fillRect(d.x-6,d.b+2,12,4);c.globalAlpha=a*.8;c.fillRect(d.x-5,d.b-10,10,10);c.globalAlpha=1}
   for(const d of WDEC)items.push({b:d.lamp?0:d.b,d:()=>wImg(c,d.k,{x:d.x,b:d.b,s:.5})});
   items.push({b:LADDER.b-30,d:()=>{if(imgOk(LDI))c.drawImage(LDI,LADDER.x-6,LADDER.b-62,12,62)}});
-  items.push({b:WE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(WE.x-6,WE.y+2,12,2);
+  items.push({b:WE.y,d:()=>{cShad(c,'smith',WE.x,WE.y,.25);
     drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/170)%6:0,WE.x,WE.y);
     if(WE.carry){const m=Object.keys(WE.carry)[0],i=WKI['ore_'+m];if(imgOk(i))c.drawImage(i,Math.round(WE.x-8),Math.round(WE.y-40+(WE.moving?Math.floor(t/110)%2:0)),16,16)}}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());

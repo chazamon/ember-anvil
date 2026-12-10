@@ -172,7 +172,7 @@ function drawMine(t){
   if(!trip.vp||trip.vp.f!==trip.floor)trip.vp={x:trip.p.x,y:trip.p.y,f:trip.floor};
   {const v=trip.vp,dx=trip.p.x-v.x,dy=trip.p.y-v.y,d=Math.hypot(dx,dy),sp=.04;if(d<=sp){v.x=trip.p.x;v.y=trip.p.y}else{v.x+=dx/d*sp;v.y+=dy/d*sp}
    trip.moving=d>sp}
-  drawChar(c,'smith',trip.dir||0,trip.moving||trip.walking?Math.floor(t/170)%6:0,trip.vp.x*16+8,trip.vp.y*16+15);
+  cShad(c,'smith',trip.vp.x*16+8,trip.vp.y*16+15,.25);drawChar(c,'smith',trip.dir||0,trip.moving||trip.walking?Math.floor(t/170)%6:0,trip.vp.x*16+8,trip.vp.y*16+15);
   const px=trip.vp.x*16+8,py=trip.vp.y*16+6;
   /* torchlight in hard steps, no smooth gradient */
   for(const [r,a] of [[44,.18],[64,.2],[86,.22],[110,.2]]){c.fillStyle=`rgba(8,5,3,${a})`;c.beginPath();c.rect(camX-4,camY-4,152,184);c.arc(px,py,r,0,Math.PI*2,true);c.fill('evenodd')}

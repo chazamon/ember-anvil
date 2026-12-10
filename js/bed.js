@@ -47,7 +47,7 @@ function drawBed(t){
   if(WE.tx!=null){const dx=WE.tx-WE.x,dy=WE.ty-WE.y,d=Math.hypot(dx,dy);WE.moving=d>1;
     if(d>.75){WE.dir=dirOf(dx,dy);WE.x+=dx/d*.75;WE.y+=dy/d*.75}else{WE.x=WE.tx;WE.y=WE.ty;WE.tx=null;WE.moving=false;const f=WE.then;WE.then=null;if(f)f()}}
   const items=BDEC.filter(d=>!d.flat&&!d.wall).map(d=>({b:d.b,d:()=>img(d)}));
-  items.push({b:WE.y,d:()=>{c.fillStyle='rgba(0,0,0,.25)';c.fillRect(WE.x-6,WE.y+2,12,2);drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/170)%6:0,WE.x,WE.y)}});
+  items.push({b:WE.y,d:()=>{cShad(c,'smith',WE.x,WE.y,.25);drawChar(c,'smith',WE.dir,WE.moving?Math.floor(t/170)%6:0,WE.x,WE.y)}});
   items.sort((a,b)=>a.b-b.b).forEach(o=>o.d());
   /* candlelight from the bedside table: two hard-edged steps, slowly breathing */
   const a=.05+.02*Math.sin(t/320);c.fillStyle='#ffc46a';c.globalAlpha=a;c.fillRect(52,40,28,26);c.globalAlpha=a*.9;c.fillRect(58,46,16,14);c.globalAlpha=1;
